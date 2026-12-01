@@ -92,12 +92,21 @@ export async function catalog(env:ApiEnv,settings?:RuntimeSettings,userId?:strin
   paymentsConfigured:!!env.GOOGLE_SERVICE_ACCOUNT_JSON||!!env.APPLE_IAP_PRIVATE_KEY,adsConfigured:!!env.ADMOB_HEART_AD_UNIT&&!!env.ADMOB_COIN_AD_UNIT};
 }
 export async function events(env:ApiEnv,userId:string){
-  const now=Date.now();const season=await currentSeason(env,now);const p=await readPlayer(env.DB,userId,now);
-  const claims=await rows<{kind:string;source_id:string}>(env.DB,'SELECT kind,source_id FROM reward_claims WHERE user_id=?',userId);
-  const clears=season?await one<{n:number}>(env.DB,'SELECT count(*) n FROM level_rewards WHERE user_id=? AND created_at>=? AND created_at<?',userId,season.starts_at,season.ends_at):null;
-  const premium=season?!!await one(env.DB,'SELECT 1 FROM season_owners WHERE user_id=? AND season_id=?',userId,season.id):false;
-  const guildClears=p.guildId&&season?await one<{n:number}>(env.DB,'SELECT count(*) n FROM level_rewards r JOIN guild_members m ON r.user_id=m.user_id WHERE m.guild_id=? AND r.created_at>=MAX(?,m.joined_at) AND r.created_at<?',p.guildId,season.starts_at,season.ends_at):null;
-  const vouchers=await rows<{seasonId:string}>(env.DB,"SELECT o.season_id seasonId FROM season_owners o JOIN reward_claims r ON r.user_id=o.user_id AND r.kind='pass:premium' AND r.source_id=o.season_id||':30' WHERE o.user_id=?",userId);
+  const now=Date.now(),activeSeason="SELECT * FROM seasons WHERE starts_at<=? AND ends_at>? AND NOT EXISTS(SELECT 1 FROM ops_events e WHERE e.id=seasons.id AND e.status<>'published') ORDER BY starts_at DESC LIMIT 1";
+  const [seasonRows,summaryRows,claimRows,voucherRows]=await env.DB.batch([
+    sql(env.DB,activeSeason,now,now),
+    sql(env.DB,`WITH current_season AS (${activeSeason}) SELECT p.id,
+      (SELECT count(*) FROM level_rewards r JOIN current_season s ON r.created_at>=s.starts_at AND r.created_at<s.ends_at WHERE r.user_id=p.id) clears,
+      EXISTS(SELECT 1 FROM season_owners o JOIN current_season s ON o.season_id=s.id WHERE o.user_id=p.id) premium,
+      (SELECT count(*) FROM level_rewards r JOIN guild_members m ON r.user_id=m.user_id JOIN current_season s ON r.created_at>=MAX(s.starts_at,m.joined_at) AND r.created_at<s.ends_at WHERE m.guild_id=p.guild_id) guildClears
+      FROM players p WHERE p.id=? AND p.deleted_at IS NULL`,now,now,userId),
+    sql(env.DB,'SELECT kind,source_id FROM reward_claims WHERE user_id=?',userId),
+    sql(env.DB,"SELECT o.season_id seasonId FROM season_owners o JOIN reward_claims r ON r.user_id=o.user_id AND r.kind='pass:premium' AND r.source_id=o.season_id||':30' WHERE o.user_id=?",userId)
+  ]);
+  const season=(seasonRows!.results[0] as Season|undefined)??null,summary=summaryRows!.results[0] as {id:string;clears:number;premium:number;guildClears:number}|undefined;
+  ensure(summary,'ACCOUNT_NOT_FOUND','계정을 찾을 수 없습니다.',401);
+  const clears={n:summary.clears},premium=!!summary.premium,guildClears={n:summary.guildClears};
+  const claims=claimRows!.results as {kind:string;source_id:string}[],vouchers=voucherRows!.results as {seasonId:string}[];
   return {attendance:attendanceProgress(claims.filter(c=>c.kind==='daily').map(c=>c.source_id),day(now)),dailyClaimed:claims.some(c=>c.kind==='daily'&&c.source_id===String(day(now))),daily:{available:!claims.some(c=>c.kind==='daily'&&c.source_id===String(day(now))),coins:ATTENDANCE_DAILY_COINS,nextReset:(day(now)+1)*86_400_000},season,pass:{points:(clears?.n??0)*10,premium,guildGifts:vouchers.map(v=>({seasonId:v.seasonId,item:'hammer',quantityPerMember:1,sent:claims.some(c=>c.kind==='pass:guild-gift'&&c.source_id===v.seasonId)})),tiers:Array.from({length:30},(_,i)=>({tier:i+1,points:(i+1)*10,free:passRewardView(i+1,'free',claims,season?.id),premium:passRewardView(i+1,'premium',claims,season?.id),freeClaimed:claims.some(c=>c.kind==='pass:free'&&c.source_id===`${season?.id}:${i+1}`),premiumClaimed:claims.some(c=>c.kind==='pass:premium'&&c.source_id===`${season?.id}:${i+1}`)}))},personal:{progress:clears?.n??0,target:SEASON_EVENT_GOALS.personal.target,coins:SEASON_EVENT_GOALS.personal.reward.coins,reward:SEASON_EVENT_GOALS.personal.reward,claimed:claims.some(c=>c.kind==='personal'&&c.source_id===season?.id)},guild:{progress:guildClears?.n??0,target:SEASON_EVENT_GOALS.guild.target,coins:SEASON_EVENT_GOALS.guild.reward.coins,reward:SEASON_EVENT_GOALS.guild.reward,claimed:claims.some(c=>c.kind==='guild'&&c.source_id===season?.id)}};
 }
 export async function profileDecorations(env:ApiEnv,userId:string){

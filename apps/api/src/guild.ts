@@ -21,19 +21,27 @@ export async function searchGuilds(env:ApiEnv,q:string,userId?:string){
 }
 export async function guildView(env:ApiEnv,userId:string){
   const m=await membership(env.DB,userId);if(!m)return {guild:null,members:[],requests:[],messages:[],applications:[]};
-  const g=await one<GuildRow>(env.DB,'SELECT g.*,count(m.user_id) members FROM guilds g LEFT JOIN guild_members m ON g.id=m.guild_id WHERE g.id=? GROUP BY g.id',m.guild_id);ensure(g,'GUILD_NOT_FOUND','길드를 찾을 수 없어요.',404);
-  const members=await rows<{user_id:string;role:GuildMember['role'];contribution:number;data:string}>(env.DB,`SELECT m.*,p.data FROM guild_members m JOIN players p ON p.id=m.user_id WHERE m.guild_id=? AND ${publicPlayerAgeSQL(env)} ORDER BY m.joined_at`,m.guild_id);
-  const requests=await rows<{id:string;user_id:string;data:string;kind:SupportRequest['kind'];received:number;maximum:number;expires_at:number}>(env.DB,`SELECT r.*,p.data FROM support_requests r JOIN players p ON p.id=r.user_id WHERE r.guild_id=? AND r.closed=0 AND r.expires_at>? AND r.received<r.maximum AND ${publicPlayerAgeSQL(env)} ORDER BY r.created_at DESC`,m.guild_id,Date.now());
-  const messages=await rows<{id:string;user_id:string;nickname:string;text:string;created_at:number;invite_owner_id:string|null}>(env.DB,`SELECT c.*,i.owner_id invite_owner_id FROM chat_messages c JOIN players p ON p.id=c.user_id LEFT JOIN garden_invitation_shares i ON i.message_id=c.id
-    WHERE c.guild_id=? AND NOT EXISTS(SELECT 1 FROM deleted_chat_messages d WHERE d.message_id=c.id)
-      AND c.user_id NOT IN(SELECT blocked_id FROM blocks WHERE user_id=?) AND ${publicPlayerAgeSQL(env)}
-    ORDER BY c.created_at DESC LIMIT 50`,m.guild_id,userId);
-  const applications=m.role==='member'?[]:await rows<{user_id:string;data:string}>(env.DB,`SELECT a.user_id,p.data FROM guild_applications a JOIN players p ON p.id=a.user_id WHERE a.guild_id=? AND ${publicPlayerAgeSQL(env)} ORDER BY a.created_at`,m.guild_id);
-  const donations=await rows<{request_id:string}>(env.DB,'SELECT d.request_id FROM donations d JOIN support_requests r ON r.id=d.request_id WHERE d.sender_id=? AND r.guild_id=? AND r.expires_at>?',userId,m.guild_id,Date.now());
-  const now=Date.now();
-  const cooldowns=await one<{heart:number|null;item:number|null}>(env.DB,"SELECT max(CASE WHEN kind='heart' THEN created_at END) heart,max(CASE WHEN kind<>'heart' THEN created_at END) item FROM support_requests WHERE user_id=?",userId);
-  const counts=await one<{heartsSent:number;heartsReceived:number;itemsSent:number;itemsReceived:number}>(env.DB,"SELECT coalesce(sum(sender_id=? AND kind='heart'),0) heartsSent,coalesce(sum(recipient_id=? AND kind='heart'),0) heartsReceived,coalesce(sum(sender_id=? AND kind<>'heart'),0) itemsSent,coalesce(sum(recipient_id=? AND kind<>'heart'),0) itemsReceived FROM donations WHERE day=? AND (sender_id=? OR recipient_id=?)",userId,userId,userId,userId,day(now),userId,userId);
-  const stored=await one<{n:number}>(env.DB,"SELECT coalesce(sum(quantity),0) n FROM gifts WHERE user_id=? AND kind='heart' AND bound=0",userId);
+  const now=Date.now(),snapshot=await env.DB.batch([
+    sql(env.DB,'SELECT g.*,count(m.user_id) members FROM guilds g LEFT JOIN guild_members m ON g.id=m.guild_id WHERE g.id=? GROUP BY g.id',m.guild_id),
+    sql(env.DB,`SELECT m.*,p.data FROM guild_members m JOIN players p ON p.id=m.user_id WHERE m.guild_id=? AND ${publicPlayerAgeSQL(env)} ORDER BY m.joined_at`,m.guild_id),
+    sql(env.DB,`SELECT r.*,p.data FROM support_requests r JOIN players p ON p.id=r.user_id WHERE r.guild_id=? AND r.closed=0 AND r.expires_at>? AND r.received<r.maximum AND ${publicPlayerAgeSQL(env)} ORDER BY r.created_at DESC`,m.guild_id,now),
+    sql(env.DB,`SELECT c.*,i.owner_id invite_owner_id FROM chat_messages c JOIN players p ON p.id=c.user_id LEFT JOIN garden_invitation_shares i ON i.message_id=c.id
+      WHERE c.guild_id=? AND NOT EXISTS(SELECT 1 FROM deleted_chat_messages d WHERE d.message_id=c.id)
+      AND c.user_id NOT IN(SELECT blocked_id FROM blocks WHERE user_id=?) AND ${publicPlayerAgeSQL(env)} ORDER BY c.created_at DESC LIMIT 50`,m.guild_id,userId),
+    sql(env.DB,`SELECT a.user_id,p.data FROM guild_applications a JOIN players p ON p.id=a.user_id WHERE a.guild_id=? AND ?<>'member' AND ${publicPlayerAgeSQL(env)} ORDER BY a.created_at`,m.guild_id,m.role),
+    sql(env.DB,'SELECT d.request_id FROM donations d JOIN support_requests r ON r.id=d.request_id WHERE d.sender_id=? AND r.guild_id=? AND r.expires_at>?',userId,m.guild_id,now),
+    sql(env.DB,"SELECT max(CASE WHEN kind='heart' THEN created_at END) heart,max(CASE WHEN kind<>'heart' THEN created_at END) item FROM support_requests WHERE user_id=?",userId),
+    sql(env.DB,"SELECT coalesce(sum(sender_id=? AND kind='heart'),0) heartsSent,coalesce(sum(recipient_id=? AND kind='heart'),0) heartsReceived,coalesce(sum(sender_id=? AND kind<>'heart'),0) itemsSent,coalesce(sum(recipient_id=? AND kind<>'heart'),0) itemsReceived FROM donations WHERE day=? AND (sender_id=? OR recipient_id=?)",userId,userId,userId,userId,day(now),userId,userId),
+    sql(env.DB,"SELECT coalesce(sum(quantity),0) n FROM gifts WHERE user_id=? AND kind='heart' AND bound=0",userId)
+  ]);
+  const list=<T>(index:number)=>snapshot[index]!.results as T[];
+  const g=list<GuildRow>(0)[0];ensure(g,'GUILD_NOT_FOUND','길드를 찾을 수 없어요.',404);
+  const members=list<{user_id:string;role:GuildMember['role'];contribution:number;data:string}>(1);
+  const requests=list<{id:string;user_id:string;data:string;kind:SupportRequest['kind'];received:number;maximum:number;expires_at:number}>(2);
+  const messages=list<{id:string;user_id:string;nickname:string;text:string;created_at:number;invite_owner_id:string|null}>(3);
+  const applications=list<{user_id:string;data:string}>(4),donations=list<{request_id:string}>(5);
+  const cooldowns=list<{heart:number|null;item:number|null}>(6)[0];
+  const counts=list<{heartsSent:number;heartsReceived:number;itemsSent:number;itemsReceived:number}>(7)[0],stored=list<{n:number}>(8)[0];
   const supportStatus={heartNextAt:cooldowns?.heart?cooldowns.heart+14_400_000:0,itemNextAt:cooldowns?.item?cooldowns.item+14_400_000:0,heartsSent:counts?.heartsSent??0,heartsReceived:counts?.heartsReceived??0,itemsSent:counts?.itemsSent??0,itemsReceived:counts?.itemsReceived??0,storedHearts:stored?.n??0,nextReset:(Math.floor(now/86_400_000)+1)*86_400_000};
   return {guild:mapGuild(g),supportStatus,members:members.map(x=>{const p=JSON.parse(x.data);return {...withAppearance({...p.profileAppearance,nickname:p.nickname}),userId:x.user_id,level:p.level,role:x.role,contribution:x.contribution};}),requests:requests.map(x=>({id:x.id,userId:x.user_id,nickname:JSON.parse(x.data).nickname,kind:x.kind,received:x.received,maximum:x.maximum,expiresAt:x.expires_at,helped:donations.some(d=>d.request_id===x.id)})),messages:messages.reverse().map(x=>({id:x.id,userId:x.user_id,nickname:x.nickname,text:x.text,createdAt:x.created_at,...(x.invite_owner_id?{gardenInvite:{ownerId:x.invite_owner_id}}:{})})),applications:applications.map(x=>({userId:x.user_id,nickname:JSON.parse(x.data).nickname,level:JSON.parse(x.data).level}))};
 }
@@ -85,32 +93,46 @@ export async function chat(env:ApiEnv,userId:string,body:Record<string,unknown>)
   const text=z.string().trim().min(1).max(240).parse(body.text);
   ensure(!isHarmfulGuildChat(text),'CHAT_HARMFUL_MESSAGE','채팅에 사용할 수 없는 표현이 있어요. 내용을 바꿔서 다시 보내 주세요.',400);
   return mutate(env,userId,operationKey(body),`guild:chat:${text}`,async tx=>{
-    const m=await needGuild(tx);const previous=await one<{created_at:number}>(tx.db,'SELECT created_at FROM chat_messages WHERE user_id=? ORDER BY created_at DESC LIMIT 1',userId);ensure(!previous||tx.now-previous.created_at>=2000,'CHAT_RATE_LIMIT','잠시 후 메시지를 보내 주세요.',429);
+    const [member,history]=await tx.db.batch([sql(tx.db,'SELECT * FROM guild_members WHERE user_id=?',userId),sql(tx.db,'SELECT created_at FROM chat_messages WHERE user_id=? ORDER BY created_at DESC LIMIT 1',userId)]);
+    const m=member!.results[0] as MemberRow|undefined;ensure(m,'NOT_IN_GUILD','먼저 길드에 가입해 주세요.');tx.statements.push(assertSQL(tx.db,'SELECT guild_id=? FROM guild_members WHERE user_id=?',m.guild_id,userId));
+    const previous=history!.results[0] as {created_at:number}|undefined;ensure(!previous||tx.now-previous.created_at>=2000,'CHAT_RATE_LIMIT','잠시 후 메시지를 보내 주세요.',429);
     const message:ChatMessage={id:uid(),userId,nickname:tx.player.nickname,text,createdAt:tx.now};
-    tx.statements.push(sql(tx.db,'INSERT INTO chat_messages VALUES(?,?,?,?,?,?)',message.id,m.guild_id,userId,message.nickname,text,tx.now));tx.notify(m.guild_id,{type:'chat'});return {message};
-  });
+    tx.statements.push(assertSQL(tx.db,'NOT EXISTS(SELECT 1 FROM chat_messages WHERE user_id=? AND created_at>?)',userId,tx.now-2000),sql(tx.db,'INSERT INTO chat_messages VALUES(?,?,?,?,?,?)',message.id,m.guild_id,userId,message.nickname,text,tx.now));tx.notify(m.guild_id,{type:'chat',messageId:message.id});return {player:tx.player,message};
+  },{touchPlayer:false});
 }
 export async function requestSupport(env:ApiEnv,userId:string,body:Record<string,unknown>){
   const kind=z.enum(['heart','hammer','sweep-row','sweep-column','shuffle']).parse(body.kind);
   return mutate(env,userId,operationKey(body),`guild:request:${kind}`,async tx=>{
-    const m=await needGuild(tx);const isHeart=kind==='heart';
-    const previous=await one<{created_at:number}>(tx.db,`SELECT created_at FROM support_requests WHERE user_id=? AND ${isHeart?"kind='heart'":"kind<>'heart'"} ORDER BY created_at DESC LIMIT 1`,userId);
+    const isHeart=kind==='heart';
+    const [member,history,mailbox]=await tx.db.batch([
+      sql(tx.db,'SELECT * FROM guild_members WHERE user_id=?',userId),
+      sql(tx.db,`SELECT created_at FROM support_requests WHERE user_id=? AND ${isHeart?"kind='heart'":"kind<>'heart'"} ORDER BY created_at DESC LIMIT 1`,userId),
+      sql(tx.db,"SELECT coalesce(sum(quantity),0) n FROM gifts WHERE user_id=? AND kind='heart' AND bound=0",userId)
+    ]);
+    const m=member!.results[0] as MemberRow|undefined;ensure(m,'NOT_IN_GUILD','먼저 길드에 가입해 주세요.');tx.statements.push(assertSQL(tx.db,'SELECT guild_id=? FROM guild_members WHERE user_id=?',m.guild_id,userId));
+    const previous=history!.results[0] as {created_at:number}|undefined;
     ensure(!previous||tx.now-previous.created_at>=14_400_000,'REQUEST_COOLDOWN','지원 요청은 4시간마다 할 수 있어요.',409);
-    if(isHeart){const saved=await one<{n:number}>(tx.db,"SELECT coalesce(sum(quantity),0) n FROM gifts WHERE user_id=? AND kind='heart' AND bound=0",userId);ensure((saved?.n??0)<20,'MAILBOX_FULL','하트 선물함이 가득해요. 보관된 하트를 먼저 사용해 주세요.');}
+    if(isHeart){const stored=mailbox!.results[0] as {n:number}|undefined;ensure((stored?.n??0)<20,'MAILBOX_FULL','하트 선물함이 가득해요. 보관된 하트를 먼저 사용해 주세요.');}
     const id=uid();tx.statements.push(sql(tx.db,'INSERT INTO support_requests VALUES(?,?,?,?,0,?,?,?,0)',id,m.guild_id,userId,kind,isHeart?5:1,tx.now,tx.now+14_400_000));tx.notify(m.guild_id,{type:'support'});return {player:tx.player,requestId:id};
   });
 }
 export async function help(env:ApiEnv,userId:string,requestId:string,body:Record<string,unknown>){
   return mutate(env,userId,operationKey(body),`guild:help:${requestId}`,async tx=>{
-    const m=await needGuild(tx);const req=await one<{user_id:string;guild_id:string;kind:'heart'|Booster;received:number;maximum:number;expires_at:number;closed:number}>(tx.db,'SELECT * FROM support_requests WHERE id=?',requestId);
+    const [member,requestRows]=await tx.db.batch([sql(tx.db,'SELECT * FROM guild_members WHERE user_id=?',userId),sql(tx.db,'SELECT * FROM support_requests WHERE id=?',requestId)]);
+    const m=member!.results[0] as MemberRow|undefined;ensure(m,'NOT_IN_GUILD','먼저 길드에 가입해 주세요.');tx.statements.push(assertSQL(tx.db,'SELECT guild_id=? FROM guild_members WHERE user_id=?',m.guild_id,userId));
+    const req=requestRows!.results[0] as {user_id:string;guild_id:string;kind:'heart'|Booster;received:number;maximum:number;expires_at:number;closed:number}|undefined;
     ensure(req&&req.guild_id===m.guild_id&&req.user_id!==userId&&!req.closed&&req.expires_at>tx.now&&req.received<req.maximum,'REQUEST_UNAVAILABLE','지원할 수 없는 요청이에요.',409);
-    const recipient=await readPlayer(tx.db,req.user_id,tx.now);ensure(recipient.guildId===m.guild_id,'GUILD_CHANGED','상대가 길드를 떠났어요.',409);tx.touch(recipient);
-    ensure(!await one(tx.db,'SELECT 1 FROM donations WHERE request_id=? AND sender_id=?',requestId,userId),'ALREADY_HELPED','이미 도왔어요.',409);
-    const isHeart=req.kind==='heart';const kindCondition=isHeart?"kind='heart'":"kind<>'heart'";const today=day(tx.now);const limit=isHeart?10:3;
-    const sent=await one<{n:number}>(tx.db,`SELECT count(*) n FROM donations WHERE sender_id=? AND day=? AND ${kindCondition}`,userId,today);
-    const received=await one<{n:number}>(tx.db,`SELECT count(*) n FROM donations WHERE recipient_id=? AND day=? AND ${kindCondition}`,recipient.id,today);
-    ensure((sent?.n??0)<limit&&(received?.n??0)<limit,'SUPPORT_DAILY_LIMIT','오늘의 지원 또는 받기 한도에 도달했어요.',409);
-    if(isHeart){const stored=await one<{n:number}>(tx.db,"SELECT coalesce(sum(quantity),0) n FROM gifts WHERE user_id=? AND kind='heart' AND bound=0",recipient.id);ensure((stored?.n??0)<20,'MAILBOX_FULL','상대의 하트 선물함이 가득해요.');}else spendItem(tx.player,req.kind as Booster,true);
+    const isHeart=req.kind==='heart',kindCondition=isHeart?"kind='heart'":"kind<>'heart'",today=day(tx.now),limit=isHeart?10:3;
+    const [recipient,checks]=await Promise.all([readPlayer(tx.db,req.user_id,tx.now),tx.db.batch([
+      sql(tx.db,`SELECT coalesce(sum(sender_id=?),0) sent,coalesce(sum(recipient_id=?),0) received,
+        EXISTS(SELECT 1 FROM donations WHERE request_id=? AND sender_id=?) helped FROM donations WHERE day=? AND ${kindCondition} AND (sender_id=? OR recipient_id=?)`,userId,req.user_id,requestId,userId,today,userId,req.user_id),
+      sql(tx.db,"SELECT coalesce(sum(quantity),0) n FROM gifts WHERE user_id=? AND kind='heart' AND bound=0",req.user_id)
+    ])]);
+    ensure(recipient.guildId===m.guild_id,'GUILD_CHANGED','상대가 길드를 떠났어요.',409);tx.touch(recipient);
+    const counts=checks[0]!.results[0] as {sent:number;received:number;helped:number},stored=checks[1]!.results[0] as {n:number};
+    ensure(!counts.helped,'ALREADY_HELPED','이미 도왔어요.',409);
+    ensure(counts.sent<limit&&counts.received<limit,'SUPPORT_DAILY_LIMIT','오늘의 지원 또는 받기 한도에 도달했어요.',409);
+    if(isHeart)ensure(stored.n<20,'MAILBOX_FULL','상대의 하트 선물함이 가득해요.');else spendItem(tx.player,req.kind as Booster,true);
     tx.statements.push(assertSQL(tx.db,'SELECT closed=0 AND expires_at>? AND received<maximum FROM support_requests WHERE id=?',tx.now,requestId),assertSQL(tx.db,'SELECT guild_id=? FROM guild_members WHERE user_id=?',m.guild_id,recipient.id));
     const giftId=uid();tx.statements.push(sql(tx.db,'INSERT INTO gifts VALUES(?,?,?,?,?,1,0,?,?)',giftId,recipient.id,userId,tx.player.nickname,req.kind,`${requestId}:${userId}`,tx.now),sql(tx.db,'INSERT INTO donations VALUES(?,?,?,?,?,?)',requestId,userId,recipient.id,req.kind,today,giftId),sql(tx.db,'UPDATE support_requests SET received=received+1 WHERE id=?',requestId),sql(tx.db,'UPDATE guild_members SET contribution=contribution+1 WHERE user_id=?',userId));
     tx.notify(m.guild_id,{type:'support',giftId});return {player:tx.player,helped:true};

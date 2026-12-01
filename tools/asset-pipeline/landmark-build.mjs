@@ -1,0 +1,24 @@
+import fs from 'node:fs/promises';
+import sharp from 'sharp';
+const root='packages/assets/garden-landmarks-v4',manifest=JSON.parse(await fs.readFile(root+'/generation.json','utf8')),report=[];
+function cut(counts,at,radius){let best=at,score=Infinity;for(let i=Math.max(1,Math.floor(at-radius));i<Math.min(counts.length-1,Math.ceil(at+radius));i++){const s=counts[i]+Math.abs(i-at)*.03;if(s<score){score=s;best=i;}}return best;}
+function rowCuts(counts,parts){
+ const gaps=[];for(let i=0;i<counts.length;){if(counts[i]>Math.max(2,Math.max(...counts)*.015)){i++;continue;}const start=i;while(i<counts.length&&counts[i]<=Math.max(2,Math.max(...counts)*.015))i++;if(start>0&&i<counts.length&&i-start>=2)gaps.push({center:Math.floor((start+i)/2),length:i-start});}
+ const picked=gaps.sort((a,b)=>b.length-a.length).slice(0,parts-1).map(g=>g.center).sort((a,b)=>a-b);
+ if(picked.length!==parts-1)return [0,...Array.from({length:parts-1},(_,i)=>cut(counts,counts.length*(i+1)/parts,counts.length/parts*.24)),counts.length];
+ return [0,...picked,counts.length];
+}
+async function cells(path,rowCount=4,colCount=3){const{data,info:{width:w,height:h}}=await sharp(path).ensureAlpha().raw().toBuffer({resolveWithObject:true}),rows=Array(h).fill(0);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>40)rows[y]++;
+ const ys=rowCuts(rows,rowCount),out=[];
+ for(let r=0;r<rowCount;r++){const columns=Array(w).fill(0);for(let y=ys[r];y<ys[r+1];y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>40)columns[x]++;const xs=[0,...Array.from({length:colCount-1},(_,i)=>cut(columns,Math.floor(w*(i+1)/colCount),w/colCount*.18)),w];
+  for(let c=0;c<colCount;c++){const left=xs[c],top=ys[r],width=xs[c+1]-left,height=ys[r+1]-top;let x0=width,y0=height,x1=-1,y1=-1;for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(data[((y+top)*w+x+left)*4+3]>24){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}if(x1<0)throw Error('EMPTY:'+path+':'+r+':'+c);const box={left:left+Math.max(0,x0-3),top:top+Math.max(0,y0-3),width:Math.min(width-1,x1+3)-Math.max(0,x0-3)+1,height:Math.min(height-1,y1+3)-Math.max(0,y0-3)+1};out.push({buffer:await sharp(path).extract(box).png().toBuffer(),w:box.width,h:box.height});}
+ }return out;
+}
+async function save(id,p,scale=228/Math.max(p.w,p.h),bottom=false){const w=Math.max(1,Math.round(p.w*scale)),h=Math.max(1,Math.round(p.h*scale)),input=await sharp(p.buffer).resize(w,h).toBuffer();await sharp({create:{width:256,height:256,channels:4,background:'#00000000'}}).composite([{input,left:Math.floor((256-w)/2),top:bottom?242-h:Math.floor((256-h)/2)}]).webp({quality:93,alphaQuality:100}).toFile(root+'/.building.webp');await fs.rename(root+'/.building.webp',root+'/runtime/'+id+'.webp');report.push(id);}
+async function bodies(kind,parts){const scale=228/Math.max(...parts.map(p=>Math.max(p.w,p.h)));for(let i=0;i<3;i++)await save('landmark-'+kind+'-'+i,parts[i],scale,true);}
+for(const entry of manifest.sprites){const a=await cells(entry.source);await bodies(entry.kind,a.slice(0,3));if(entry.secondary!=='season-cover')await bodies(entry.secondary,a.slice(3,6));await save('landmark-'+entry.kind+'-projectile',a[6]);for(let i=0;i<4;i++)await save('landmark-'+entry.kind+'-debris-'+i,a[7+i]);await save('landmark-'+entry.kind+'-dust',a[11]);}
+const support=await cells(root+'/source/support-props.png',7,3),extras=['mooring-rope','river-gem','lift-pad','season-ice','season-leaf','season-fruit','season-autumn'];for(const [i,kind]of extras.entries())await bodies(kind,support.slice(i*3,i*3+3));
+const material=await cells(root+'/source/secondary-materials.png',10,4);for(const [row,entry]of manifest.sprites.entries()){if(entry.secondary==='season-cover')continue;for(let i=0;i<4;i++)await save(`landmark-${entry.secondary}-debris-${i}`,material[row*4+i]);const a=await cells(entry.source);await save(`landmark-${entry.secondary}-dust`,a[11]);}
+const parts=await cells(root+'/source/support-materials.png',7,5);for(const [row,kind]of extras.entries()){for(let i=0;i<4;i++)await save(`landmark-${kind}-debris-${i}`,parts[row*5+i]);await save(`landmark-${kind}-dust`,parts[row*5+4]);}
+const metrics={};for(const id of report){if(!/-[012]$/.test(id))continue;const {data,info:{width:w,height:h}}=await sharp(root+'/runtime/'+id+'.webp').ensureAlpha().raw().toBuffer({resolveWithObject:true});let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>40){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}const kind=id.slice(0,-2),m=metrics[kind]??[256,256,0,0];metrics[kind]=[Math.min(m[0],x0),Math.min(m[1],y0),Math.max(m[2],x1),Math.max(m[3],y1)];}await fs.writeFile(root+'/body-bounds.json',JSON.stringify(metrics,null,2));
+await fs.writeFile(root+'/runtime-report.json',JSON.stringify({count:new Set(report).size,sprites:[...new Set(report)]},null,2));console.log('Landmark raster sprites:',new Set(report).size);

@@ -18,10 +18,10 @@ describe('campaign-wide difficulty pressure',()=>{
   for(const id of [101,501,801,1001,1601,1801])expect(publishedLevel(id,ENGINE_VERSION).version).not.toContain(CAMPAIGN_PRESSURE_VERSION);
   const l={...bank(500),engineVersion:LAYERED_OBSTACLE_ENGINE_VERSION};expect(campaignPressureLevel(l)).toBe(l);
  });
- it('ramps before 50, then raises the obstacle population and tightens the move budget at 50',()=>{
+ it('ramps before 50 and raises the obstacle population without cutting the move budget',()=>{
   const a=campaignPressureLevel(bank(49)),b=campaignPressureLevel(bank(50));
   expect(a.obstacles).toHaveLength(12);expect(b.obstacles.length).toBeGreaterThanOrEqual(22);
-  expect(b.moves).toBeLessThan(a.moves);expect(hits(b)).toBeGreaterThan(hits(a));
+  expect(b.moves).toBeGreaterThanOrEqual(a.moves);expect(hits(b)).toBeGreaterThan(hits(a));
   expect(validateLevel(b)).toEqual([]);expect(unsuppliedTileCells(b)).toEqual([]);expect(()=>createGame(b)).not.toThrow();
  });
  it('progresses through every 100-level checkpoint instead of holding difficulty flat until 2001',()=>{
@@ -29,13 +29,13 @@ describe('campaign-wide difficulty pressure',()=>{
   for(let id=150;id<=1950;id+=100){
    const next=campaignPressureLevel(bank(id));
    expect(campaignPressureProfile(id,'normal').growth).toBeGreaterThan(campaignPressureProfile(id-100,'normal').growth);
-   expect(next.moves).toBeLessThanOrEqual(previous.moves);expect(hits(next)).toBeGreaterThanOrEqual(hits(previous));
+   expect(next.moves).toBeGreaterThanOrEqual(previous.moves);expect(hits(next)).toBeGreaterThanOrEqual(hits(previous));
    expect(next.obstacles.length).toBeGreaterThanOrEqual(previous.obstacles.length);previous=next;
   }
  });
  it('makes hard and super boards materially different from normal boards of the same family',()=>{
   const levels=(['normal','hard','super'] as const).map(d=>campaignPressureLevel(bank(554,d)));
-  expect(levels[1]!.moves).toBeLessThan(levels[0]!.moves);expect(levels[2]!.moves).toBeLessThan(levels[1]!.moves);
+  expect(levels[1]!.moves).toBeGreaterThanOrEqual(levels[0]!.moves);expect(levels[2]!.moves).toBeGreaterThanOrEqual(levels[1]!.moves);
   expect(hits(levels[1]!)).toBeGreaterThan(hits(levels[0]!));expect(hits(levels[2]!)).toBeGreaterThan(hits(levels[1]!));
  });
  it('keeps objective counts synchronized with visible added obstacles and frost layers',()=>{
@@ -74,7 +74,7 @@ describe('campaign-wide difficulty pressure',()=>{
  });
  it('retains authored special positions and leaves the same challenge for all reward states',()=>{
   const l=publishedLevel(557,ENGINE_VERSION),initial=l.initial!;
-  expect(initial[47]?.kind).toBe('glider');expect(initial[56]?.kind).toBe('glider');expect(l.moves).toBe(27);
+  expect(initial[47]?.kind).toBe('glider');expect(initial[56]?.kind).toBe('glider');expect(l.moves).toBeGreaterThanOrEqual(36);
   expect(l.powerRainbow).toBeUndefined();expect(l.version).toContain(CAMPAIGN_PRESSURE_VERSION);
   expect(publishedLevel(557,ENGINE_VERSION)).toEqual(l);
  });

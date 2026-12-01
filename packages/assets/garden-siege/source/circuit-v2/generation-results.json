@@ -1,0 +1,38 @@
+[
+  {
+    "id": "rail-pot",
+    "count": 3,
+    "source": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-5950c68e-b8a1-4583-83ba-16fa48d6cd12.png"
+  },
+  {
+    "id": "boomerang-pod",
+    "count": 3,
+    "source": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-1b4428e9-f432-4683-b624-4c91a41b4918.png"
+  },
+  {
+    "id": "boomerang-bell",
+    "count": 3,
+    "source": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-f5a3711b-2430-4e76-9eff-c6341e41c24d.png"
+  },
+  {
+    "id": "linked-crystal",
+    "count": 3,
+    "source": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-d7794de6-3aec-47f5-98bd-0e60b5ea514b.png"
+  },
+  {
+    "id": "rail-deck",
+    "count": 1,
+    "frameSize": 512,
+    "source": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-c341fb3b-7650-40a4-bf71-b78c5fba8c71.png"
+  },
+  {
+    "id": "petal-boomerang",
+    "count": 1,
+    "source": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-78e60a1f-e0f1-4e65-ad50-997ddcf0ae3e.png"
+  },
+  {
+    "id": "crystal-link",
+    "count": 1,
+    "source": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-9eb3dd41-1804-481e-9194-6ed5844a8e29.png"
+  }
+]

@@ -1,0 +1,37 @@
+.modal-layer.garden-invite-share-modal .modal-content{--surface-ink:#193b63;--surface-muted:#42658b;color:#193b63}
+.garden-invite-guild-option{display:flex;align-items:center;gap:10px;border:1px solid #8ab9dc;border-radius:12px;padding:10px;background:#d0eaff;margin:3px 0 14px}
+.garden-invite-guild-option>div{flex:1;min-width:0}
+.garden-invite-share-modal .garden-invite-guild-option h3,.garden-invite-share-modal .garden-invite-friend-heading h3{margin:0;font-size:18px;line-height:23px}
+.garden-invite-share-modal .garden-invite-guild-option p,.garden-invite-share-modal .garden-invite-friend-heading p{margin:3px 0 0;font-size:12px;line-height:17px}
+.modal-layer.garden-invite-share-modal :is(.garden-invite-guild-option,.garden-invite-friend-heading)>.game-button{flex:none;width:auto;max-width:44%;min-width:64px;height:37px;min-height:37px;margin:0;font-size:14px;padding:2px 9px 7px}
+.garden-invite-friend-heading{display:flex;align-items:center;gap:9px}.garden-invite-friend-heading>div{flex:1;min-width:0}
+.garden-invite-friend-section{padding:9px;background:#cfe8fc;border:1px solid #8ab9dc;border-radius:12px}
+.garden-invite-selection-count{font-size:12px;line-height:17px;margin:8px 0}
+.garden-invite-friend-list{display:grid;gap:7px;list-style:none;margin:0;padding:0}
+.garden-invite-friend-list li{background:#d6edff;border:1px solid #87b5d9;box-shadow:inset 0 1px #fff;border-radius:10px;overflow:hidden}
+.garden-invite-friend-list label{display:flex;align-items:center;gap:9px;min-height:60px;padding:8px;cursor:pointer}
+.garden-invite-friend-list input{appearance:none;position:relative;flex:none;width:24px;height:24px;min-height:24px;margin:0;padding:0;border:2px solid #73a4ce;border-radius:6px;background:#f0faff;cursor:pointer}
+.garden-invite-friend-list input:checked{border-color:#edbf26;background:#65c92b}
+.garden-invite-friend-list input:checked::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:22px/1 var(--font-game-number);text-shadow:0 1px #2a8517}
+.garden-invite-friend-list input:focus-visible{outline:3px solid #ffd54c;outline-offset:2px}
+.garden-invite-friend-list label>span:last-child{flex:1;min-width:0}.garden-invite-friend-list strong{display:block;font-size:16px;line-height:20px;overflow-wrap:anywhere;font-weight:400}
+.garden-invite-friend-list small{display:block;font-size:11px;line-height:16px;overflow-wrap:anywhere}
+.garden-invite-friend-footer{flex:none;display:flex;justify-content:center;padding:6px 16px 17px}
+.modal-layer.garden-invite-share-modal .garden-invite-friend-footer>.game-button{width:100%;max-width:360px;height:50px;min-height:50px;margin:0;font-size:21px;padding:5px 8px 10px}
+.garden-invite-no-friends{font-size:13px;line-height:19px;padding:12px;background:#edf7ff;border-radius:8px}
+.garden-invite-share-error{font-size:13px;line-height:19px;background:#fff1dc;padding:8px;margin-top:8px;border-radius:8px}
+.garden-invite-share-error p{margin:0}.garden-invite-share-error>.game-button{font-size:14px;min-height:36px;margin-bottom:0}
+.garden-friend-invitation-inbox{--surface-ink:#193b63;color:#193b63;margin:8px 0 14px}
+.garden-friend-invitation-inbox>h3{font-size:18px;line-height:24px;margin:5px 0 8px!important}
+.garden-friend-invitation-inbox>article{position:relative;display:flex;align-items:center;gap:9px;padding:9px;margin:7px 0;border:1px solid #8dbbde;border-radius:11px;background:linear-gradient(#e5f6ff,#bdddff);box-shadow:inset 0 1px #fff}
+.garden-friend-invitation-inbox>article>img{width:43px;height:43px;object-fit:contain;flex:none}
+.garden-friend-invitation-inbox>article>div{flex:1;min-width:0}
+.garden-friend-invitation-inbox strong{display:block;font-size:15px;line-height:20px;font-weight:400;overflow-wrap:anywhere}
+.garden-friend-invitation-inbox p{margin:2px 0!important;font-size:12px!important;line-height:17px!important}
+.garden-friend-invitation-inbox small{font-size:10px;line-height:14px;color:#b04a09}
+.garden-friend-invitation-inbox>article[data-unread="true"]{border-color:#e4b63a}
+.modal-layer .garden-friend-invitation-inbox>article>.game-button,.game-page .garden-friend-invitation-inbox>article>.game-button{flex:none;width:auto;min-width:70px;max-width:35%;font-size:14px;line-height:18px;min-height:37px;height:37px;padding:2px 8px 7px;margin:0}
+@media(max-width:350px){.garden-invite-share-modal .garden-invite-friend-heading h3{font-size:15px}.garden-invite-friend-list label{gap:7px;padding:7px}.garden-invite-friend-footer{padding-inline:12px}.garden-friend-invitation-inbox>article{gap:6px;padding:7px}.garden-friend-invitation-inbox>article>img{width:33px;height:36px}.garden-friend-invitation-inbox strong{font-size:13px}.garden-friend-invitation-inbox>article>.game-button{font-size:12px;padding-inline:6px}}
+html:not([lang="ko"]) .modal-layer.garden-invite-share-modal .garden-invite-friend-footer>.game-button{font-size:17px}
+.gift-inbox .garden-friend-invitation-inbox>h3{--surface-ink:#fff5dc;color:#fff5dc;text-shadow:0 1px #234b87}
+html:not([lang="ko"]) :is(.modal-layer,.game-page) .garden-friend-invitation-inbox>article>.game-button{font-size:12px;line-height:16px;padding-inline:6px}

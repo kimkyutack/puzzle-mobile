@@ -5,3 +5,11 @@
 @keyframes journey-veil{0%,100%{opacity:0}18%,80%{opacity:1}}
 @keyframes journey-door{0%{opacity:0;transform:scale(.8) translateY(12px)}25%{opacity:1;transform:scale(1) translateY(0)}72%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.16)}}
 @media(prefers-reduced-motion:reduce){.journey-transition,.journey-transition img{animation:none}}
+
+/* The real upper board exits upward; the lower board enters from below. */
+.board-area:has(.waterfall-transition) .board{animation:waterfall-board-travel .82s cubic-bezier(.22,.7,.3,1) both}
+.waterfall-transition{background:linear-gradient(180deg,#167e9b33,#58e1eaaa,#167e9b22)}
+.waterfall-transition img{width:58%;animation:waterfall-stream .82s ease-in-out both}
+@keyframes waterfall-board-travel{0%{transform:translateY(0);opacity:1}43%{transform:translateY(-70%);opacity:0}44%{transform:translateY(70%);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes waterfall-stream{0%{opacity:0;transform:translateY(-40%) scale(.8)}35%,65%{opacity:1}100%{opacity:0;transform:translateY(45%) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.board-area:has(.waterfall-transition) .board,.waterfall-transition img{animation:none}}

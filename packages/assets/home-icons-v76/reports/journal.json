@@ -1,0 +1,36 @@
+{
+  "tool": "image_gen.imagegen",
+  "source": {
+    "width": 1254,
+    "height": 1254,
+    "alphaBounds": {
+      "left": 69,
+      "top": 145,
+      "width": 1105,
+      "height": 909,
+      "right": 1173,
+      "bottom": 1053
+    }
+  },
+  "runtime": {
+    "width": 128,
+    "height": 128,
+    "hasAlpha": true,
+    "alphaBounds": {
+      "left": 4,
+      "top": 14,
+      "width": 120,
+      "height": 99,
+      "right": 123,
+      "bottom": 112
+    },
+    "alphaThreshold": 8,
+    "padding": {
+      "left": 4,
+      "top": 14,
+      "right": 4,
+      "bottom": 15
+    }
+  },
+  "packing": "Alpha crop and aspect-preserving resize into 120px; centered in transparent 128px canvas. No recolor, no procedural drawing."
+}

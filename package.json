@@ -34,7 +34,8 @@
     "levels:bulk:build": "node --import tsx tools/level-validation/bulk-build.ts",
     "levels:bulk:verify": "node --import tsx tools/level-validation/bulk-build.ts --verify",
     "dev:admin": "vite --config apps/admin/vite.config.ts --host 127.0.0.1",
-    "build:admin": "vite build --config apps/admin/vite.config.ts"
+    "studio:localize": "node tools/studio-localize.mjs",
+    "build:admin": "npm run studio:localize && vite build --config apps/admin/vite.config.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "3.1.0",

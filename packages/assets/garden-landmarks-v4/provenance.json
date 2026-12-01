@@ -1,0 +1,87 @@
+{
+  "tool": "built-in image_gen",
+  "mainPromptSet": "packages/assets/garden-landmarks-v4/generation.json",
+  "supportPromptSet": "packages/assets/garden-landmarks-v4/support-generation.json",
+  "alphaCorrections": "packages/assets/garden-landmarks-v4/transparency-prompts.json",
+  "sourceSheets": [
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/bell-tower.png",
+      "bytes": 1853935,
+      "sha256": "a289c1e6e12437579324916a259a96f919ef5a366151850f21ef77e8aa1fd571"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/garden-drawer-before-alpha.png",
+      "bytes": 2386369,
+      "sha256": "9810aaf8ea017aedc72bd765d8132d5c5bea7769b32788ed50966d5475d52b21"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/garden-drawer.png",
+      "bytes": 975470,
+      "sha256": "3f441e3fdee8da1028ebcc354e38cfa101cb91ca0214777edd6e0d4aba086c86"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/garden-lift.png",
+      "bytes": 1275163,
+      "sha256": "dba1dc64ac442c28e15c7570d03b2ae709ef0259915c2de1dc0b2e344979b040"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/grape-arch-before-alpha.png",
+      "bytes": 2846689,
+      "sha256": "9c91eafccfcabfcd6fbf157bbeeccc0aa5be3dc8edec9361c31bbe2219ba44e2"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/grape-arch.png",
+      "bytes": 1023945,
+      "sha256": "e0060095b0c1495e888707074f1c689ac8ab65667a1cff2bcb609c52eaaa702f"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/season-clock.png",
+      "bytes": 2176117,
+      "sha256": "d43a38bc975a63abd9065e6e78628f73c99dbc5f6571283d8c6cb0af65449fda"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/secondary-materials.png",
+      "bytes": 1955798,
+      "sha256": "a6a81b35c5e65c383f7a828b59d85d76c8b75dab262c35da45700d6dfb108896"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/starlight-airship.png",
+      "bytes": 1796527,
+      "sha256": "0b30a8a92b2199c7fa923b6dcd73bc55a5eade20ced2a393859531a7385f625c"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/sun-reflector.png",
+      "bytes": 1952316,
+      "sha256": "fce6b092238414fc043b4528144a4e06aea616913047f7e92668bcd06edf76e1"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/support-materials.png",
+      "bytes": 2668186,
+      "sha256": "f05d46199f68c83ec3952453f0888fae2ffeaf3e8d6d8aea7b971832a0b362d8"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/support-props.png",
+      "bytes": 2082413,
+      "sha256": "0fe3807da8bb7ca86b85f8a9b63df6f6daa116b57ba0f97a033a6a8a5edaa442"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/terrarium-bottle.png",
+      "bytes": 1173068,
+      "sha256": "b54defe85a4de13535d706aa5b9c511bc516b1db323cc9bb06cf2a88e1fa41a8"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/turtle-fountain.png",
+      "bytes": 1512884,
+      "sha256": "0b3fa50461b181e9b190a35024fdb0335aa3c435d4067d2a7942ca9bd7d05666"
+    },
+    {
+      "path": "packages/assets/garden-landmarks-v4/source/waterfall-cliff.png",
+      "bytes": 1521703,
+      "sha256": "a1770df70ebb4c003a0bd7c761ac7ca2c2ee487c3f2bf059581c4722d58dacda"
+    }
+  ],
+  "finalAtlasCount": 13,
+  "retainedOriginalCount": 15,
+  "runtimeSprites": 218,
+  "runtimeDirectory": "packages/assets/garden-landmarks-v4/runtime"
+}

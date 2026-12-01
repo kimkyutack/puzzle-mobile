@@ -25,7 +25,7 @@ const pendingRefund=`CASE WHEN purchases.provider='apple' THEN (
   SELECT max(coalesce(json_extract(payload,'$.refundedAt'),created_at)) FROM external_events
   WHERE processed=0 AND provider='apple' AND json_extract(payload,'$.revoked')=1
   AND json_extract(payload,'$.environment')='Production' AND json_extract(payload,'$.transactionId')=purchases.transaction_id
-) WHEN ?='Production' THEN (
+) WHEN ? IN ('Production','Auto') THEN (
   SELECT max(created_at) FROM external_events WHERE processed=0 AND provider='google'
   AND json_extract(payload,'$.voidedPurchaseNotification.purchaseToken')=purchases.transaction_id
 ) END`;

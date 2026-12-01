@@ -1,0 +1,10 @@
+import type {LevelDefinition} from '@garden/contracts';
+import React from 'react';import {createRoot} from 'react-dom/client';
+import StartLevelModal from '../apps/client/src/StartLevelModal';
+import {newPlayer} from '../apps/api/src/db';
+import {prepareAssets} from '../apps/client/src/assets';import {setLocale} from '../apps/client/src/i18n';
+import '../apps/client/src/style.css';import '../apps/client/src/fonts.css';import '../apps/client/src/ui-v9.css';import '../apps/client/src/context-v9.css';
+const rows=await fetch('/@fs/Users/kimkyutack/Desktop/puzzle-mobile/output/verification/landmark-v4/cases.json').then(r=>r.json()) as {level:LevelDefinition}[];const level=rows.find(r=>r.level.id===9003)!.level;
+const player=newPlayer('landmark-read-only-preview',Date.now());player.level=9003;player.startGiftStreak=3;player.winStreak=10;
+setLocale('ko');await prepareAssets(()=>{});await document.fonts.load('18px Jua');
+createRoot(document.getElementById('root')!).render(<main className="game-shell" style={{width:'min(430px, 100vw)',height:'100dvh',minHeight:0}}><StartLevelModal player={player} levelId={9003} engineVersion={level.engineVersion} loadLevel={async()=>level} peekLevel={()=>level} selected={[]} busy={false} unlimited={false} onToggle={()=>{}} onPlay={()=>{}} onClose={()=>{}}/></main>);

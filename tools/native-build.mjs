@@ -23,11 +23,11 @@ const env={...process.env,VITE_API_URL:apiUrl};
 env.VITE_ENABLE_ADS=String(mode==='release'?adConfig.enabled:testAds);
 env.VITE_ADS_TEST_MODE=String(mode==='local'||adConfig.testMode);
 env.VITE_LOCAL_DEV_TOOLS=mode==='local'?'enabled':'disabled';
-if(mode==='local')env.VITE_ENABLE_PURCHASES='false';
+env.VITE_ENABLE_PURCHASES=String(mode==='release');
 function run(command,args){const result=spawnSync(command,args,{cwd:root,env,stdio:'inherit'});if(result.status!==0)process.exit(result.status||1);}
 await syncNativeAdMob(adConfig,root);
 run('npm',['run','build']);
-await writeFile(resolve(root,'apps/client/dist/native-build.json'),JSON.stringify({mode,apiUrl,localDevTools:env.VITE_LOCAL_DEV_TOOLS==='enabled',ads:{enabled:env.VITE_ENABLE_ADS==='true',testMode:env.VITE_ADS_TEST_MODE==='true'},builtAt:new Date().toISOString()},null,2));
+await writeFile(resolve(root,'apps/client/dist/native-build.json'),JSON.stringify({mode,apiUrl,localDevTools:env.VITE_LOCAL_DEV_TOOLS==='enabled',purchases:{enabled:env.VITE_ENABLE_PURCHASES==='true'},ads:{enabled:env.VITE_ENABLE_ADS==='true',testMode:env.VITE_ADS_TEST_MODE==='true'},builtAt:new Date().toISOString()},null,2));
 run('npx',['cap','sync']);
 console.log(`Native ${mode} web bundle synced: ${apiUrl}`);
 if(mode==='local')console.log('Keep npm run dev:api running. Android: adb reverse tcp:8787 tcp:8787. iOS Simulator: localhost reaches this Mac.');

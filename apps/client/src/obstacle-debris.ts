@@ -1,11 +1,15 @@
+import {LANDMARK_OBSTACLES,landmarkDebrisFamily,type LandmarkObstacle} from '../../../packages/contracts/src/garden-landmarks';
+import {CRAFT_OBSTACLES,craftDebrisFamily,type CraftObstacle} from '../../../packages/contracts/src/garden-craft';
+import {WATERWORKS_OBSTACLES,waterworksDebrisFamily,type WaterworksObstacle} from '../../../packages/contracts/src/garden-waterworks';
 import {mobileObstacleFragments} from './mobile-obstacle-art';
+import {FOUNDRY_OBSTACLES,type FoundryObstacle} from '../../../packages/contracts/src/garden-foundry';
 import type {ObstacleKind} from '@garden/contracts';
 import {assetImage} from './assets';
 
 type Point={x:number;y:number};
 type Rect=Point&{width:number;height:number};
 export type DebrisKind=ObstacleKind|'frost'|'garden-gate'|'rack-frame';
-export type DebrisPose=Point&{art:string;size:number;rotation:number;tilt:number};
+export type DebrisPose=Point&{art:string;size:number;rotation:number;tilt:number;alpha?:number};
 export interface DebrisSurface {
  bounds():Rect;
  paint(pieces:readonly DebrisPose[]):void;
@@ -18,6 +22,10 @@ const rim='debris-ceramic-rim',ceramic='debris-ceramic-wall',ring='debris-metal-
 const ceramicParts=[rim,ceramic],foliage=[leaves,petal],metal=[ring,plate];
 const lamp=['debris-glass-long',ring,'debris-glass-chip',plate];
 const materials:Record<DebrisKind,readonly string[]>={
+ ...Object.fromEntries(LANDMARK_OBSTACLES.map(kind=>[kind,[0,1,2,3].map(i=>`landmark-${landmarkDebrisFamily(kind)}-debris-${i}`)])) as unknown as Record<LandmarkObstacle,readonly string[]>,
+ ...Object.fromEntries(CRAFT_OBSTACLES.map(kind=>[kind,[0,1,2,3].map(i=>`craft-${craftDebrisFamily(kind)}-debris-${i}`)])) as unknown as Record<CraftObstacle,readonly string[]>,
+ ...Object.fromEntries(WATERWORKS_OBSTACLES.map(kind=>[kind,[0,1,2,3].map(i=>`waterworks-${waterworksDebrisFamily(kind)}-debris-${i}`)])) as unknown as Record<WaterworksObstacle,readonly string[]>,
+ ...Object.fromEntries(FOUNDRY_OBSTACLES.map(kind=>[kind,[0,1,2,3].map(i=>`foundry-${kind}-debris-${i}`)])) as unknown as Record<FoundryObstacle,readonly string[]>,
  'rail-pot':ceramicParts,'boomerang-pod':[petal,ceramic,leaves],'boomerang-bell':[ring,plate,leaves],'linked-crystal':['debris-crystal-long','debris-crystal-chip'],
  'shelf-vase':ceramicParts,'canopy-orchid':[petal,leaves],'awning-crank':[cloth,ring],
  'journey-vine':[leaves,'debris-stone-carving'],'journey-relic':['debris-crystal-chip',ring,petal],
@@ -105,7 +113,7 @@ export function createObstacleDebris(surface:DebrisSurface){
 
 // The Pixi board is cropped to the playable grid. Project the same coordinates
 // into a transparent game-sized canvas so fragments can fly over its edges.
-export function createDebrisSurface(host:HTMLElement,board:HTMLElement,boardSize:()=>{width:number;height:number}):DebrisSurface{
+export function createDebrisSurface(host:HTMLElement,board:HTMLElement,boardSize:()=>{width:number;height:number},className='obstacle-debris'):DebrisSurface{
  const scene=host.closest<HTMLElement>('.game-shell');
  let canvas:HTMLCanvasElement|undefined,context:CanvasRenderingContext2D|null=null;
  function projection(){
@@ -123,7 +131,7 @@ export function createDebrisSurface(host:HTMLElement,board:HTMLElement,boardSize
    if(!pieces.length){if(context&&canvas)context.clearRect(0,0,canvas.width,canvas.height);return;}
    if(!canvas){
     canvas=document.createElement('canvas');
-    canvas.className='obstacle-debris';
+    canvas.className=className;
     canvas.setAttribute('aria-hidden','true');
     Object.assign(canvas.style,{position:scene?'absolute':'fixed',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'5'});
     context=canvas.getContext('2d',{alpha:true});
@@ -136,16 +144,17 @@ export function createDebrisSurface(host:HTMLElement,board:HTMLElement,boardSize
    if(canvas.height!==height)canvas.height=height;
    context.setTransform(1,0,0,1,0,0);
    context.clearRect(0,0,width,height);
-   for(const {art,x,y,size,rotation,tilt} of pieces){
+   for(const {art,x,y,size,rotation,tilt,alpha=1} of pieces){
     const image=assetImage(art);
     if(!image?.naturalWidth)continue;
     const scale=size/Math.max(image.naturalWidth,image.naturalHeight);
     const w=image.naturalWidth*scale,h=image.naturalHeight*scale*tilt;
     context.setTransform(scaleX*resolution,0,0,scaleY*resolution,(x*scaleX+offsetX)*resolution,(y*scaleY+offsetY)*resolution);
     context.rotate(rotation);
+    context.globalAlpha=alpha;
     context.drawImage(image,-w/2,-h/2,w,h);
    }
-   context.resetTransform();
+   context.globalAlpha=1;context.resetTransform();
   },
   destroy(){canvas?.remove();canvas=undefined;context=null;},
  };

@@ -1,0 +1,139 @@
+{
+  "original": {
+    "width": 853,
+    "height": 1844,
+    "sha256": "06e20eb282abb4efdd640a3d6ef17e6d5e9122fb75fe9410cdf9fc246d1bc5c9"
+  },
+  "method": "Direct original pixels sampled by affine UV coordinate crop (bilinear resampling only). Original ground alpha copied verbatim. No AI redraw, color correction, sharpening, painted seam, procedural noise or aesthetic filtering.",
+  "gridAnalysis": {
+    "u": "x+2y",
+    "v": "x-2y",
+    "cellSpan": 144,
+    "notes": "Direct weathered paver strip, two stone rows within the original grass margins; no reassembly or invented paving."
+  },
+  "candidates": [
+    {
+      "id": "a",
+      "u0": 1638,
+      "u1": 1782,
+      "v0": -1282,
+      "v1": -1138,
+      "vertices": {
+        "left": {
+          "x": 178,
+          "y": 730
+        },
+        "top": {
+          "x": 250,
+          "y": 694
+        },
+        "right": {
+          "x": 322,
+          "y": 730
+        },
+        "bottom": {
+          "x": 250,
+          "y": 766
+        }
+      },
+      "patchBounds": {
+        "left": 176,
+        "top": 692,
+        "width": 148,
+        "height": 77
+      },
+      "mean": [
+        171.35,
+        175.55,
+        109.1
+      ],
+      "sd": [
+        36.66,
+        12.11,
+        52.66
+      ]
+    },
+    {
+      "id": "b",
+      "u0": 1948,
+      "u1": 2092,
+      "v0": -1170,
+      "v1": -1026,
+      "vertices": {
+        "left": {
+          "x": 389,
+          "y": 779.5
+        },
+        "top": {
+          "x": 461,
+          "y": 743.5
+        },
+        "right": {
+          "x": 533,
+          "y": 779.5
+        },
+        "bottom": {
+          "x": 461,
+          "y": 815.5
+        }
+      },
+      "patchBounds": {
+        "left": 387,
+        "top": 741,
+        "width": 148,
+        "height": 77
+      },
+      "mean": [
+        168.21,
+        176.13,
+        97.71
+      ],
+      "sd": [
+        38.08,
+        14.01,
+        51.03
+      ]
+    },
+    {
+      "id": "c",
+      "u0": 1948,
+      "u1": 2092,
+      "v0": -940,
+      "v1": -796,
+      "vertices": {
+        "left": {
+          "x": 504,
+          "y": 722
+        },
+        "top": {
+          "x": 576,
+          "y": 686
+        },
+        "right": {
+          "x": 648,
+          "y": 722
+        },
+        "bottom": {
+          "x": 576,
+          "y": 758
+        }
+      },
+      "patchBounds": {
+        "left": 502,
+        "top": 684,
+        "width": 148,
+        "height": 77
+      },
+      "mean": [
+        182.23,
+        180.44,
+        104.49
+      ],
+      "sd": [
+        33.91,
+        9.01,
+        51.39
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 .story-loading::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,transparent 58%,rgba(15,38,53,.12) 78%,rgba(15,38,53,.6))}
 .story-loading .brand-heading,.story-loading-bottom{z-index:1}
 .story-loading-bottom{position:absolute;left:0;right:0;bottom:calc(var(--safe-bottom) + 28px);display:flex;flex-direction:column;align-items:center;gap:5px;padding:18px 14px}
-.story-loading-bottom p{max-width:340px;text-align:center;font-size:17px;line-height:1.5;color:#fff;-webkit-text-stroke:1px #20335d;paint-order:stroke fill;text-shadow:0 1px #20335d}
+.story-loading-bottom p{max-width:340px;overflow-wrap:anywhere;text-align:center;font-size:17px;line-height:1.5;color:#fff;-webkit-text-stroke:1px #20335d;paint-order:stroke fill;text-shadow:0 1px #20335d}
 .story-loading-bottom small{font-family:var(--font-game-number);font-size:14px;color:#fff;-webkit-text-stroke:1px #20335d;paint-order:stroke fill;text-shadow:0 1px #20335d}
 .loading-retry{padding:10px 28px;min-height:44px;color:#fff;font-size:18px;text-decoration:underline;-webkit-text-stroke:1px #20335d;paint-order:stroke fill}
 @media(orientation:landscape) and (max-height:600px){

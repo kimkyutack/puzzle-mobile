@@ -1,0 +1,23 @@
+{
+  "runtimeMean": [
+    141.32,
+    173.97,
+    70.46
+  ],
+  "runtimeStd": [
+    3.56,
+    2.96,
+    3.07
+  ],
+  "referenceMean": [
+    135,
+    174,
+    61
+  ],
+  "referenceStd": [
+    4.46,
+    3.69,
+    3.23
+  ],
+  "notes": "Color and focused seam correction performed by image_gen; no manual color filter or procedural grid. Original alpha preserved exactly. Also verified at actual 64x32 mobile tile size via verify-mobile-repeat-64.mjs."
+}

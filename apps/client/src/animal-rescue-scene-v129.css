@@ -1,0 +1,37 @@
+/* Intrinsic 852×1846 artwork; safe areas never distort the supplied composition. */
+.weekly-event-page.rescue-designed[data-weekly-event]{display:grid;place-items:center;padding:var(--safe-top,0px) 0 var(--safe-bottom,0px);background:#86b7b1 url('../../../packages/assets/rescue-scene-v129/runtime/forest-backdrop.webp') center/cover no-repeat;--rescue-h:calc(100dvh - var(--safe-top,0px) - var(--safe-bottom,0px))}
+.rescue-designed>.rescue-event-stage{position:relative;width:min(100%,calc(var(--rescue-h)*852/1846));height:auto;aspect-ratio:852/1846;max-height:var(--rescue-h);container-type:inline-size;isolation:isolate}
+.rescue-scene-host{width:100%;height:100%}
+.animal-rescue-scene{position:relative;inset:auto;width:100%;height:100%;aspect-ratio:852/1846;color:#173e68;isolation:isolate;font-family:var(--font-game-ui);text-align:center}
+.rescue-scene-base{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.animal-rescue-scene :is(.rescue-info,.rescue-close,.rescue-time,.rescue-quota,.rescue-empty,.rescue-character,.rescue-gate,.rescue-status,.rescue-stone-progress,.rescue-live-rewards,.rescue-start){position:absolute;margin:0;padding:0;box-sizing:border-box}
+.rescue-hit{border:0!important;border-radius:2cqw;min-height:0;background:transparent!important;box-shadow:none!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;filter:none!important}
+.rescue-hit:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.rescue-type{display:flex;align-items:center;justify-content:center;font:400 4.05cqw/1 var(--font-game-ui);letter-spacing:0;white-space:nowrap;color:#19527f;text-shadow:0 .15cqw #fff7dc,.13cqw 0 #fff7dc,-.13cqw 0 #fff7dc,0 -.13cqw #fff7dc}
+.rescue-quota{font-size:4cqw}.rescue-time{font-size:3.98cqw}
+.rescue-character{display:flex;align-items:end;justify-content:center;overflow:hidden}.rescue-character>img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.rescue-empty,.rescue-gate{object-fit:fill;pointer-events:none}
+.rescue-status{display:grid;place-items:center}.rescue-status>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.rescue-status>span.rescue-type{position:relative;font-size:5.2cqw}
+.rescue-stone-progress{pointer-events:none}.rescue-stone-progress>img{position:absolute;top:1%;width:11.6%;height:57%;object-fit:fill}
+.rescue-live-rewards{display:flex;flex-direction:column;justify-content:space-between;gap:12%;}
+.rescue-reward-row{height:44%;display:flex;align-items:center;gap:2%;width:100%;min-width:0}
+.rescue-row-label{display:grid;place-items:center;flex:none;width:23.7%;height:78%;background-position:center;background-size:100% 100%;background-repeat:no-repeat;font:400 4.5cqw/1 var(--font-game-ui);color:#193e68;text-shadow:0 .2cqw #fff}
+.rescue-reward-items{display:flex;align-items:center;justify-content:space-evenly;gap:2.2cqw;flex:1;min-width:0;height:100%}
+.rescue-reward-items>span{display:flex;align-items:center;justify-content:center;gap:1.2cqw;white-space:nowrap}
+.rescue-reward-items .icon{width:9cqw!important;height:10cqw!important;object-fit:contain;flex:none}
+.rescue-reward-items strong{font:400 5.35cqw/1 var(--font-game-number);color:#244d86;text-shadow:0 .2cqw #fff, .16cqw 0 #fff,-.16cqw 0 #fff}
+.rescue-prize-animal{width:12.5cqw;height:12cqw;object-fit:contain;flex:none}
+.rescue-reward-row:last-child .rescue-reward-items{gap:1cqw}.rescue-reward-row:last-child .rescue-reward-items .icon{width:8cqw!important}
+.animal-rescue-scene>.rescue-start{display:grid;place-items:center;font:400 7cqw/1 var(--font-game-ui);color:#fff8d9;text-shadow:0 .4cqw .05cqw #417600;padding:0 3cqw 1cqw;transition:filter .12s}
+.animal-rescue-scene>.rescue-start:active:not(:disabled){filter:brightness(1.08)!important}
+.animal-rescue-scene>.rescue-start:disabled{cursor:default;color:#e6eed2;font-size:4.4cqw}
+.rescue-cta-lettering{position:absolute!important;width:77.143%!important;height:51.923%!important;left:11.786%!important;top:24.359%!important;object-fit:fill;pointer-events:none}
+[data-state=complete] .rescue-cta-lettering{width:61.607%!important;height:51.613%!important;left:20.179%!important;top:21.29%!important}
+.rescue-feedback{position:absolute;left:12%;right:12%;top:86.7%;margin:0;display:grid;place-items:center;min-height:3.4cqw;padding:.5cqw 1cqw;border-radius:2cqw;background:#fff3dbe8;color:#24496c;font:400 2.8cqw/1.2 var(--font-game-ui)}
+.rescue-feedback[role=alert]{color:#92291d;background:#fff1df}
+.rescue-title-paint{position:absolute;object-fit:fill;pointer-events:none}
+.rescue-translated-title{position:absolute;left:24%;top:9.6%;width:52%;height:4.8%;margin:0;display:grid;place-items:center;font:400 5.5cqw/1 var(--font-game-ui);color:#fff9dc;text-shadow:0 .4cqw #20517b}
+.rescue-translated-rewards{position:absolute;top:-38%;left:26%;width:49%;height:24%;margin:0;display:grid;place-items:center;font:400 4.7cqw/1 var(--font-game-ui)}
+.animal-rescue-scene:not([data-locale=ko]) .rescue-type{font-size:3.45cqw}
+.animal-rescue-scene:not([data-locale=ko]) .rescue-row-label{font-size:3.6cqw}
+.animal-rescue-scene:not([data-locale=ko])>.rescue-start{font-size:5.4cqw}

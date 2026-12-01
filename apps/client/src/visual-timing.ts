@@ -1,4 +1,5 @@
 import {CIRCUIT_BEATS} from '../../../packages/contracts/src/garden-circuit';
+import {foundryTiming} from './foundry-timing';
 import {FRONTIER_BEATS} from '../../../packages/contracts/src/garden-frontier';
 import {ASSAULT_BEATS} from '../../../packages/contracts/src/garden-assault';
 import {isSiegeObstacle,SIEGE_BEATS} from '../../../packages/contracts/src/garden-siege';
@@ -61,6 +62,10 @@ export function effectTiming(events:readonly GameEvent[],state?:Pick<GameState,'
  const heroBombs=new Set<number>();
  const selections=rainbowSelections(events),convertedChildren=new Map<number,number>(),conversionAt=new Map<number,number>(),conversionEvents=new Map<number,number>();let rainbowFloor=0;
  for(const selection of selections.values())for(const index of selection.children.keys())convertedChildren.set(index,selection.index);
+ for(const [index,event]of events.entries())if(event.type==='special'&&event.chainId!==undefined){
+  const parent=[...selections.values()].find(selection=>selection.effectId===event.chainId&&events[selection.index]!.rainbowDirect);
+  if(parent)convertedChildren.set(index,parent.index);
+ }
  const fusion=events.find(event=>event.type==='special'&&event.cells.length===2&&(isCrossRocket(event.kind??'')||combinationParts(event.kind??'')));
  const fusionLead=fusion?(isCrossRocket(fusion.kind??'')?CROSS_ROCKET_BEATS.fusion:VISUAL_BEATS.fusion):0;
  const mark=(at:number,time:number)=>damage.set(at,Math.max(damage.get(at)??0,time));
@@ -354,5 +359,5 @@ export function effectTiming(events:readonly GameEvent[],state?:Pick<GameState,'
  if(!primaryImpactAt&&firstSpecial>=0){const kind=events[firstSpecial]!.kind??'',start=delays[firstSpecial]!,replacement=selections.get(firstSpecial)?.replacement;primaryImpactAt=replacement?start+VISUAL_BEATS.rainbowCharge+rainbowTravelTime(start)+VISUAL_BEATS.rainbowHold+specialCharge(replacement)+(replacement==='bomb'?BOMB_BEATS.ignition:replacement==='glider'?VISUAL_BEATS.gliderFlight:replacement==='beehive'?BEE_BEATS.flight:0):start+(heroBombs.has(firstSpecial)?BOMB_BEATS.charge:specialCharge(kind))+(kind.includes('rainbow')?rainbowTravelTime(start):kind.includes('glider')?VISUAL_BEATS.gliderFlight:kind.includes('bomb')&&!kind.includes('wind')?BOMB_BEATS.ignition:0);}
  if(rocketLaunches.has(firstSpecial))primaryImpactAt=Math.min(...[...rocketContacts.keys()].map(index=>delays[index]!),rocketLaunches.get(firstSpecial)!+CROSS_ROCKET_BEATS.travel);
  if(firstSpecial>=0&&events[firstSpecial]!.kind?.includes('beehive')&&firstBee>=0)primaryImpactAt=delays[firstBee]!+BEE_BEATS.flight;
- return {...(circuitEnd?{circuitEnd}:{}),delays,firstRemovalAt,activationAt,fusionAt,conversionAt,rocketLaunches,rocketContacts,directMatchImpacts,settleAt,special,toolImpact,primaryImpactAt,heroBombs};
+ return foundryTiming(events,{...(circuitEnd?{circuitEnd}:{}),delays,firstRemovalAt,activationAt,fusionAt,conversionAt,rocketLaunches,rocketContacts,directMatchImpacts,settleAt,special,toolImpact,primaryImpactAt,heroBombs},width);
 }

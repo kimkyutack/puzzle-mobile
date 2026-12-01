@@ -1,0 +1,41 @@
+{
+  "selected": "a",
+  "runtime": {
+    "width": 256,
+    "height": 128,
+    "format": "lossless WebP",
+    "hasAlpha": true,
+    "originalAlphaMismatches": 0
+  },
+  "sourcePatch": {
+    "left": 176,
+    "top": 692,
+    "width": 148,
+    "height": 77,
+    "pixelMismatches": 0
+  },
+  "sourceQuad": {
+    "left": {
+      "x": 178,
+      "y": 730
+    },
+    "top": {
+      "x": 250,
+      "y": 694
+    },
+    "right": {
+      "x": 322,
+      "y": 730
+    },
+    "bottom": {
+      "x": 250,
+      "y": 766
+    }
+  },
+  "palette": [
+    171.35,
+    175.55,
+    109.1
+  ],
+  "method": "Direct original-pixel affine crop; bilinear sampling and existing alpha only; no AI generation or image recoloring."
+}

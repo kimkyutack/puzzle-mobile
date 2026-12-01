@@ -1,0 +1,13 @@
+import hero from '../../../packages/assets/garden-pass-v128/runtime/hero.webp';
+import heroKo from '../../../packages/assets/garden-pass-v128/runtime/hero-ko.webp';
+import rowA from '../../../packages/assets/garden-pass-v128/runtime/row-a.webp';
+import rowB from '../../../packages/assets/garden-pass-v128/runtime/row-b.webp';
+import rowC from '../../../packages/assets/garden-pass-v128/runtime/row-c.webp';
+import rowD from '../../../packages/assets/garden-pass-v128/runtime/row-d.webp';
+import current from '../../../packages/assets/garden-pass-v128/runtime/current-overlay.webp';
+import calendar from '../../../packages/assets/garden-pass-v128/runtime/calendar.webp';
+import check from '../../../packages/assets/garden-pass-v128/runtime/check.webp';
+import lock from '../../../packages/assets/garden-pass-v128/runtime/lock.webp';
+import meter from '../../../packages/assets/garden-pass-v128/runtime/meter-fill.webp';
+import timeLabel from '../../../packages/assets/garden-pass-v128/runtime/time-label-ko.webp';
+export const gardenPassArt={hero,heroKo,check,lock,meter,timeLabel,rows:[rowA,rowB,rowC,rowD],current,calendar};

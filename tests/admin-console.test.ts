@@ -297,6 +297,23 @@ it('limits the tool bundle per Korean calendar month and saves the quoted reward
  await expect(prepare()).resolves.toMatchObject({productId:sku});
 });
 
+it.each(['Sandbox','Production'])('routes Auto Google refunds to the verified %s purchase exactly once',async environment=>{
+ const player=gameUser();player.coins=2000;db.prepare('UPDATE players SET data=? WHERE id=?').run(JSON.stringify(player),player.id);
+ env.GOOGLE_IAP_ENVIRONMENT='Auto';const now=Date.now(),token='verified-'+environment;
+ db.prepare("INSERT INTO purchases(provider,transaction_id,user_id,product_id,environment,status,verified_json,created_at) VALUES('google',?,?,'garden.coins.1000',?,'finished','{}',?)").run(token,player.id,environment,now);
+ db.prepare("INSERT INTO external_events VALUES('google','dual-refund',?,0,?)").run(JSON.stringify({voidedPurchaseNotification:{purchaseToken:token}}),now);
+ await processPurchaseEvent(env,'google','dual-refund');await processPurchaseEvent(env,'google','dual-refund');
+ expect(db.prepare("SELECT environment,status FROM purchases WHERE transaction_id=?").get(token)).toEqual({environment,status:'refunded'});
+ expect(JSON.parse(String(db.prepare('SELECT data FROM players WHERE id=?').get(player.id)?.data)).coins).toBe(1000);
+});
+it('does not guess a refund environment for an ambiguous Google transaction',async()=>{
+ const player=gameUser();env.GOOGLE_IAP_ENVIRONMENT='Auto';
+ for(const environment of ['Sandbox','Production'])db.prepare("INSERT INTO purchases(provider,transaction_id,user_id,product_id,environment,status,verified_json,created_at) VALUES('google','ambiguous-token',?,'garden.coins.1000',?,'finished','{}',?)").run(player.id,environment,Date.now());
+ db.prepare("INSERT INTO external_events VALUES('google','ambiguous-refund',?,0,?)").run(JSON.stringify({voidedPurchaseNotification:{purchaseToken:'ambiguous-token'}}),Date.now());
+ await expect(processPurchaseEvent(env,'google','ambiguous-refund')).rejects.toMatchObject({code:'PURCHASE_ENVIRONMENT_MISMATCH'});
+ expect(db.prepare("SELECT count(*) n FROM purchases WHERE status='finished'").get()?.n).toBe(2);
+ expect(db.prepare("SELECT processed FROM external_events WHERE event_id='ambiguous-refund'").get()?.processed).toBe(0);
+});
 it('refunds old and new bundle purchases using their own reward amounts',async()=>{
  const now=Date.now();
  for(const old of [true,false]){
@@ -805,6 +822,15 @@ describe('account erasure and statutory retention',()=>{
   });
  });
 
+ it('retains a queued Production Google refund when deleting an account in Auto mode',async()=>{
+  const {player,headers}=await guestPlayer();env.GOOGLE_IAP_ENVIRONMENT='Auto';
+  const paidAt=now-2*86400000,refundAt=now-86400000;
+  db.prepare("INSERT INTO purchases(provider,transaction_id,user_id,product_id,environment,status,verified_json,created_at) VALUES('google','private-auto-token',?,'garden.coins.1000','Production','finished',?,?)").run(player.id,JSON.stringify({state:'purchased',purchasedAt:paidAt}),paidAt);
+  db.prepare("INSERT INTO external_events VALUES('google','auto-pending-refund',?,0,?)").run(JSON.stringify({voidedPurchaseNotification:{purchaseToken:'private-auto-token'}}),refundAt);
+  expect((await call('/api/account',{confirmation:'DELETE'},'DELETE',false,headers)).response.status).toBe(200);
+  expect(db.prepare('SELECT refunded_at FROM retained_purchase_records').get()).toEqual({refunded_at:refundAt});
+  expect(db.prepare("SELECT 1 FROM external_events WHERE event_id='auto-pending-refund'").get()).toBeUndefined();
+ });
  it('removes legacy soft-deleted accounts and reapplies receipts after a restore',async()=>{
   await setup();
   const legacy=await guestPlayer(),other=await guestPlayer();

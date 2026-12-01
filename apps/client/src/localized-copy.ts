@@ -1,4 +1,10 @@
+import {landmarkEntries} from './locales/garden-landmarks';
+import {topologyRouteCopy} from '../../../packages/contracts/src/topology-copy';
+import {craftEntries} from './locales/garden-craft';
+import {waterworksEntries} from './locales/garden-waterworks';
+import {foundryEntries} from './locales/garden-foundry';
 import {itemLessonEntries} from './locales/item-lesson';
+import {animalRescueCopy} from './locales/animal-rescue';
 import {gardenInvitationCopy} from './locales/garden-invitation';
 import {circuitEntries} from './locales/garden-circuit';
 import {frontierEntries} from './locales/garden-frontier';
@@ -23,6 +29,7 @@ import {hiddenPowerMissionCopy} from './locales/hidden-power-missions';
 import {risingCampaignEntries} from './locales/rising-campaign';
 import {chapterCopy} from '../../../packages/contracts/src/chapter-copy';
 import {layeredObstacleCopy} from '../../../packages/contracts/src/layered-obstacle-copy';
+const topologyEntries=[...landmarkEntries,...craftEntries,...waterworksEntries,...foundryEntries].flatMap(([ko,[en,ja]])=>Object.values(topologyRouteCopy).map(([routeKo,routeEn,routeJa])=>[ko+' '+routeKo,[en+' '+routeEn,ja+' '+routeJa]] as const));
 const chapterEntries=Object.values(chapterCopy).flatMap(([ko,en,ja])=>
  [[ko[0],[en[0],ja[0]]],[ko[1],[en[1],ja[1]]]] as const);
 const layeredEntries=Object.values(layeredObstacleCopy).flatMap(([ko,en,ja])=>
@@ -32,7 +39,7 @@ const guildMapEntries=[['함께할 길드를 만나보세요',['Find a guild to 
 const botanicalEntries=[['분홍 벚꽃나무',['Pink cherry tree','ピンクの桜']],['노란 꽃 벤치 아치',['Yellow flower pergola','黄色い花のベンチアーチ']],['분홍 꽃밭',['Pink flower bed','ピンクの花畑']],['햇살 데이지',['Sunny daisies','陽だまりデイジー']],['파란 수국 무리',['Blue hydrangeas','青いアジサイ']],['작은 꽃화분 세트',['Flower pot trio','小さな花鉢セット']],['작은 초록 나무',['Small cypress','小さな緑の木']]] as const;
 const hubLoadingEntries=[['연결이 조금 늦어지고 있어요.',['The connection is taking a little longer.','接続に少し時間がかかっています。']],['최신 정보를 확인하지 못했어요.',['Could not refresh the latest information.','最新の情報を確認できませんでした。']]] as const;
 const firstGardenEntries=[['정원 준비 중…',['Preparing your garden…','庭を準備中…']],['첫 정원을 복구해요',['Restore your first garden','初めての庭を修復しよう']],['퍼즐에서 얻은 꽃별로 정원 입구를 고쳐 보세요.',['Use the flower star from your puzzle to repair the garden entrance.','パズルで手に入れた花の星で、庭の入口を直しましょう。']],['복구 버튼을 누르면 정원이 되살아나요!',['Tap Restore to bring your garden back to life!','修復ボタンを押すと庭がよみがえります！']],['정원 복구하기',['Restore the garden','庭を修復']],['첫 정원을 복구하고 있어요…',['Restoring your first garden…','初めての庭を修復中…']],['한 번 더 해볼까요?',['Shall we try again?','もう一度挑戦しよう！']],['같은 색 타일을 3개 이상 맞춰 첫 퍼즐을 완성해 보세요.',['Match 3 or more tiles of the same color to complete your first puzzle.','同じ色のタイルを3つ以上そろえて、最初のパズルを完成させましょう。']],['정원 복구하러 가기',['Restore the garden','庭の修復へ']]] as const;
-const localizedEntries=[...Object.entries(gardenInvitationCopy),...itemLessonEntries,...inboxEntries,...firstGardenEntries,...hubLoadingEntries,...guildMapEntries,...botanicalEntries,...circuitEntries,...frontierEntries,...Object.entries(ageAccessCopy),...campaignDeviceEntries,...breakableEntries,...chainCampaignEntries,...planterGardenEntries,...gardenPuzzleEntries,...risingCampaignEntries,...chapterEntries,...layeredEntries,...Object.entries(goldGardenCopy),...Object.entries(gardenGamesCopy),...Object.entries(hiddenPowerMissionCopy)];
+const localizedEntries=[...topologyEntries,...landmarkEntries,...craftEntries,...waterworksEntries,...foundryEntries,...Object.entries(gardenInvitationCopy),...animalRescueCopy,...itemLessonEntries,...inboxEntries,...firstGardenEntries,...hubLoadingEntries,...guildMapEntries,...botanicalEntries,...circuitEntries,...frontierEntries,...Object.entries(ageAccessCopy),...campaignDeviceEntries,...breakableEntries,...chainCampaignEntries,...planterGardenEntries,...gardenPuzzleEntries,...risingCampaignEntries,...chapterEntries,...layeredEntries,...Object.entries(goldGardenCopy),...Object.entries(gardenGamesCopy),...Object.entries(hiddenPowerMissionCopy)];
 const english:Record<string,string>={...catalog,...storyContinuationCopy,...engineContentCopy,...powerFestivalCopy,...gardenStageCopy,...contentEventsCopy,...inputDiagnosticsCopy,...Object.fromEntries(localizedEntries.map(([ko,[en]])=>[ko,en]))};
 export const copyMessages=english;
 export const japaneseCopyMessages:Record<string,string>={...japaneseCatalog,...Object.fromEntries(localizedEntries.map(([ko,[,ja]])=>[ko,ja]))};

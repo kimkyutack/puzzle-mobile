@@ -18,16 +18,15 @@ export default function AttendancePanel({daily,attendance,working,onClaim}:Atten
   <h2 id="attendance-title" className="attendance-calendar-title">{tr('7일 출석 선물')}</h2>
   <div className="attendance-calendar-days" aria-label={tr('출석 보상 목록')}>{Array.from({length:7},(_,i)=>{
     const number=i+1,claimed=number<=completed,current=number===today;
-    return <div key={number} data-day={number} className={'attendance-calendar-day '+(number===7?'is-bonus ':'')+(claimed?'is-claimed ':'')+(current&&!claimed?'is-today':'')} aria-label={tr('{0}일차',{0:number})+' · '+tr(claimed?'수령 완료':current?'오늘의 선물':'다음 선물')}>
+    return <div key={number} data-day={number} className={'attendance-calendar-day '+(number===7?'is-bonus ':'')+(claimed?'is-claimed ':'')+(daily.available&&current&&!claimed?'is-today':'')} aria-current={daily.available&&current&&!claimed?'date':undefined} aria-label={tr('{0}일차',{0:number})+' · '+tr(claimed?'수령 완료':current?'오늘의 선물':'다음 선물')}>
      <strong><span>{tr('{0}일차',{0:number})}</span></strong>
      {number===7?<div className="attendance-calendar-bonus"><Icon id="hammer" size={52}/><span><Amount kind="coin" value={daily.coins}/><span>+ {tr('망치')}{attendance?.bonusQuantity??1}</span></span></div>:<Amount kind="coin" value={daily.coins}/>}
      {claimed&&<img className="attendance-calendar-check" src={eventDesignArt.attendanceCheck} alt=""/>}
     </div>;
    })}</div>
-  <section className="attendance-calendar-prize" aria-label={tr('오늘 받을 선물')}>
-   <h3>{tr('오늘 받을 선물')}</h3><Amount kind="coin" value={daily.coins}/>
+  <div className="attendance-calendar-actions">
    <Button className="attendance-calendar-claim" tone="green" disabled={working||!daily.available} onClick={onClaim}>{tr(daily.available?'선물 받기':'오늘 출석 완료')}</Button>
-  </section>
+  </div>
   {!daily.available&&<p className="attendance-calendar-reset">{tr('다음 선물')} {new Date(daily.nextReset).toLocaleTimeString(formatLocale(),{hour:'2-digit',minute:'2-digit'})}</p>}
  </section>;
 }

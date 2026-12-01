@@ -1,12 +1,14 @@
 import GardenVisit from './garden-world/GardenVisit';
 import GuildConversation from './GuildConversation';
 import './guild-conversation.css';
+import './guild-info.css';
 import './garden-invitation.css';
 import {tr,formatLocale} from "./i18n";
 import { useEffect, useRef, useState } from 'react';
 import type { Booster, ChatMessage, Guild, GuildMember, Player, SupportRequest, PassClaimAllResponse, SeasonEventProgress } from '@garden/contracts';
 import { duration, request, serverNow } from './api';
 import {guildSocketUrl} from './api-endpoint';
+import {GuildChatUpdates,guildChatMessage,mergeGuildMessages} from './guild-realtime';
 import { Button, Icon, IconButton, Row, Card, Amount, Poster, LinkAction, names } from './ui';
 import {ProfilePortrait} from './GardenerProfile';
 import './friends.css';
@@ -109,6 +111,12 @@ export default function CommunityMenus({page,player,mutate,refresh,notify,onPage
 
   const guildKey=player.id+'/'+player.guildId;
   const supportOwner=useRef(guildKey);supportOwner.current=guildKey;
+  const realtime=useRef({scope:guildKey,updates:new GuildChatUpdates()});
+  if(realtime.current.scope!==guildKey)realtime.current={scope:guildKey,updates:new GuildChatUpdates()};
+  function receiveChat(message:ChatMessage){
+    if(realtime.current.scope!==guildKey||!realtime.current.updates.add(message))return;
+    setView(old=>old?{...old,messages:mergeGuildMessages(old.messages,[message])}:old);
+  }
   const localSupport=supportIntents.scope===guildKey?supportIntents:undefined;
   useEffect(()=>{supportAlive.current=true;return()=>{supportAlive.current=false;};},[]);
   useEffect(()=>setShowGuildInfo(false),[guildKey]);
@@ -126,8 +134,8 @@ export default function CommunityMenus({page,player,mutate,refresh,notify,onPage
     finally{if(eventOwner.current===owner&&sequence===eventRead.current)setEventLoading(false);}
   }
   async function loadView(){
-    const sequence=++guildRead.current,owner=player.id;setGuildLoading(true);
-    try{const next=await request<GuildView>('/guild');if(eventOwner.current!==owner||sequence!==guildRead.current)return;setView(next);setGuildConfirmed(guildKey);
+    const sequence=++guildRead.current,owner=player.id,scope=guildKey,updates=realtime.current.updates,startedAt=updates.version;setGuildLoading(true);
+    try{const next=await request<GuildView>('/guild');if(eventOwner.current!==owner||supportOwner.current!==scope||sequence!==guildRead.current)return;setView({...next,messages:updates.merge(next.messages,startedAt)});setGuildConfirmed(guildKey);
       setSupportIntents(old=>old.scope!==guildKey?old:{...old,
         heart:!old.heart?.pending&&(next.supportStatus?.heartNextAt??0)>serverNow()?undefined:old.heart,
         item:!old.item?.pending&&(next.supportStatus?.itemNextAt??0)>serverNow()?undefined:old.item,
@@ -162,15 +170,33 @@ export default function CommunityMenus({page,player,mutate,refresh,notify,onPage
   useEffect(()=>{if(!guildPage||player.guildId||!pendingJoins.length)return;const timer=setInterval(()=>void refresh().catch(()=>{}),5000);return()=>clearInterval(timer);},[guildPage,player.guildId,pendingJoins.length]);
   useEffect(()=>{
     if(page!=='guild'||!player.guildId)return;
-    let stopped=false;let fetching=false;let refreshAgain=false;let socket:WebSocket|undefined;
-    const seen=new Set<string>();
-    const reload=()=>{if(stopped)return;if(fetching){refreshAgain=true;return;}fetching=true;void loadView().catch(()=>{}).finally(()=>{fetching=false;if(refreshAgain){refreshAgain=false;reload();}});};
-    const timer=setInterval(reload,5000);
-    void request<{ticket:string}>('/guild/socket-ticket',{}).then(({ticket})=>{
-      if(stopped)return;
-      socket=new WebSocket(guildSocketUrl(ticket,location.href));socket.onmessage=event=>{try{const message=JSON.parse(String(event.data)) as {type?:string;eventId?:string};if(message.type!=='refresh'||!message.eventId||seen.has(message.eventId))return;seen.add(message.eventId);if(seen.size>128)seen.delete(seen.values().next().value!);reload();}catch{/* Unknown transport messages never mutate client state. */}};
-    }).catch(()=>{});
-    return()=>{stopped=true;clearInterval(timer);socket?.close();};
+    let stopped=false,fetching=false,refreshAgain=false,connecting=false,live=false,lastRefresh=Date.now();let socket:WebSocket|undefined;
+    const scope=guildKey,seen=new Set<string>();
+    const reload=()=>{if(stopped)return;if(fetching){refreshAgain=true;return;}fetching=true;lastRefresh=Date.now();void loadView().catch(()=>{}).finally(()=>{fetching=false;if(refreshAgain){refreshAgain=false;reload();}});};
+    const connect=()=>{
+      if(stopped||connecting||socket&&socket.readyState<WebSocket.CLOSING)return;
+      connecting=true;
+      void request<{ticket:string}>('/guild/socket-ticket',{}).then(({ticket})=>{
+        if(stopped)return;
+        const url=new URL(guildSocketUrl(ticket,location.href));url.searchParams.set('protocol','2');
+        socket=new WebSocket(url.href);
+        socket.onclose=()=>{live=false;};socket.onerror=()=>{live=false;socket?.close();};
+        socket.onmessage=event=>{try{
+          if(stopped||supportOwner.current!==scope)return;
+          const message=JSON.parse(String(event.data)) as {type?:string;protocol?:number;eventId?:string;message?:unknown};
+          if(message.type==='ready'&&message.protocol===2){live=true;reload();return;}
+          if(!['chat','refresh'].includes(message.type??'')||!message.eventId||seen.has(message.eventId))return;
+          if(message.type==='chat'&&!guildChatMessage(message.message))return;
+          seen.add(message.eventId);if(seen.size>128)seen.delete(seen.values().next().value!);
+          if(message.type==='chat')receiveChat(message.message as ChatMessage);
+          else {realtime.current.updates.invalidate();reload();}
+        }catch{/* Unknown transport messages never mutate client state. */}};
+      }).catch(()=>{}).finally(()=>{connecting=false;});
+    };
+    const timer=setInterval(()=>{connect();if(!live||Date.now()-lastRefresh>=60_000)reload();},5000);
+    const wake=()=>{if(document.visibilityState==='visible'){connect();reload();}};
+    document.addEventListener('visibilitychange',wake);window.addEventListener('focus',wake);connect();
+    return()=>{stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('focus',wake);socket?.close();};
   },[page,player.guildId,player.id]);
 
   async function requestGuildSupport(kind:'heart'|Booster){
@@ -200,7 +226,7 @@ export default function CommunityMenus({page,player,mutate,refresh,notify,onPage
   function openManagement(){
     if(!view?.guild)return;setDescription(view.guild.description);setNotice(view.guild.notice);setMode(view.guild.mode);setMinLevel(String(view.guild.minLevel));setEmblem(view.guild.emblem);setTab('manage');
   }
-  async function sendChat(){if(!chatText.trim())return;await mutate('/guild/chat',{text:chatText});setChatText('');await loadView();}
+  async function sendChat(){const text=chatText;if(!text.trim())return;const scope=guildKey,epoch=realtime.current.updates.epoch;const result=await mutate('/guild/chat',{text}) as {message?:unknown};if(supportOwner.current!==scope)return;setChatText(current=>current===text?'':current);if(realtime.current.updates.epoch===epoch&&guildChatMessage(result?.message))receiveChat(result.message);else await loadView();}
   async function confirmGuildAction(){
     if(!confirmation)return;
     if(confirmation.kind==='leave'){await mutate('/guild/leave');setView(null);await refresh();}
@@ -220,14 +246,9 @@ export default function CommunityMenus({page,player,mutate,refresh,notify,onPage
 
     if(player.level<5)return <div className="empty"><Icon id="star" size={90}/><h3>{tr("차곡차곡 자라는 정원")}</h3><p>{tr("4판을 완료하면 정원 패스를 확인할 수 있어요.")}<br/>{tr("이미 모은 진행은 그대로 이어져요.")}</p></div>;
     if(!events.season||serverNow()>=events.season.ends_at)return <div className="empty"><Icon id="star" size={90}/><h3>{tr("다음 정원 시즌을 준비 중이에요")}</h3><p>{tr("새 시즌이 열리면 여기에서 보상을 확인할 수 있어요.")}</p>{guildGiftPanel}</div>;
-    const end=new Date(events.season.ends_at);
     return <>
       <div className="garden-pass">
-        <PassProgress pass={events.pass}/>
-        <div className="pass-season-line">
-          <span><Icon id="star" size={20}/>{tr('새 레벨 +10점')}</span>
-          <span>{tr('시즌 종료')} <time dateTime={end.toISOString()}>{end.toLocaleString(formatLocale(),{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}</time></span>
-        </div>
+        <PassProgress pass={events.pass} endsAt={events.season.ends_at}/>
         <PassRewards key={`${player.id}:${events.season.id}`} pass={events.pass} working={working} reducedMotion={player.settings.reducedMotion} onClaim={(tier,track)=>void perform(async()=>{
           await mutate('/pass/claim',{tier,track});await loadEvents();notify(tr('{0}단계 선물을 받았어요!',{0:tier}));
         })}/>
@@ -307,7 +328,7 @@ export default function CommunityMenus({page,player,mutate,refresh,notify,onPage
     {view.guild.notice&&tab!=='chat'&&<div className="guild-notice"><Row icon="mail" title={tr("길드 공지")}><p className="fine">{view.guild.notice}</p></Row></div>}
     {tab==='chat'?<GuildConversation messages={view.messages} members={view.members} playerId={player.id} text={chatText} working={working}
       onText={setChatText} onSend={()=>void perform(sendChat)} onProfile={openProfile} onVisit={setInvitedGarden} onGifts={()=>onPage('gifts')}
-      onBlock={userId=>void perform(async()=>{await mutate('/guild/block',{userId});await loadView();})}
+      onBlock={userId=>void perform(async()=>{await mutate('/guild/block',{userId});realtime.current.updates.block(userId);setView(old=>old?{...old,messages:old.messages.filter(m=>m.userId!==userId)}:old);await loadView();})}
       onReport={messageId=>void perform(async()=>{await mutate('/guild/report',{messageId,reason:tr("사용자 신고")});notify(tr("신고를 접수했어요."));})}/>
     :tab==='help'?<Card title={tr("도움 나누기")} tone="green">
       <Button className="guild-heart-request" disabled={working||heartNextAt>serverNow()||(support?.storedHearts??0)>=20} icon="heart" onClick={()=>void requestGuildSupport('heart')}>{localSupport?.heart?.pending?tr("요청 중"):heartNextAt>serverNow()?tr("다음 요청 {0}",{0:duration(heartNextAt-serverNow())}):tr("하트 도움 요청")}</Button>
@@ -328,7 +349,20 @@ export default function CommunityMenus({page,player,mutate,refresh,notify,onPage
     </div>}
     {confirmation&&<Card title={tr("길드 변경 확인")}><h3>{confirmation.kind==='transfer'?tr("{0}님에게 길드장을 넘길까요?",{0:(confirmation.member?.nickname)}):confirmation.kind==='kick'?tr("{0}님을 추방할까요?",{0:(confirmation.member?.nickname)}):tr("길드를 떠날까요?")}</h3><p className="fine">{confirmation.kind==='transfer'?tr("위임하면 일반 멤버가 되며, 새 길드장이 길드를 관리해요."):tr("진행 중인 지원 요청이 닫혀요. 이미 도착한 선물은 선물함에 보관돼요.")}</p><Button disabled={working} onClick={()=>void perform(confirmGuildAction)}>{confirmation.kind==='transfer'?tr("길드장 위임 확인"):confirmation.kind==='kick'?tr("추방 확인"):tr("탈퇴 확인")}</Button><Button secondary disabled={working} onClick={()=>setConfirmation(null)}>{tr("돌아가기")}</Button></Card>}
     {tab!=='chat'&&<Button secondary icon="chest" onClick={()=>onPage('gifts')}>{tr("선물함 열기")}</Button>}
-    {showGuildInfo&&tab==='chat'&&<CommerceDialog title={tr('길드 정보')} onClose={()=>setShowGuildInfo(false)}><h3>{view.guild.name}</h3>{view.guild.description&&<p>{view.guild.description}</p>}<p className="fine">{view.members.length}{tr('/30 · 최소 레벨')}{' '}{view.guild.minLevel}</p>{view.guild.notice&&<><h3>{tr('길드 공지')}</h3><p>{view.guild.notice}</p></>}</CommerceDialog>}
+    {showGuildInfo&&tab==='chat'&&<CommerceDialog className="guild-information-dialog" title={tr('길드 정보')} onClose={()=>setShowGuildInfo(false)}>
+      <section className="guild-information">
+        <div className="guild-information-identity">
+          <div className="guild-information-emblem"><Icon id={guildEmblemIcon(view.guild.emblem)} size={108}/></div>
+          <h3 className="guild-information-name">{view.guild.name}</h3>
+        </div>
+        <div className="guild-information-stats">
+          <div><span>{tr('멤버')}</span><strong>{view.members.length}<small>/30</small></strong></div>
+          <div><span>{tr('최소 레벨')}</span><strong>{view.guild.minLevel}</strong></div>
+        </div>
+        {view.guild.description&&<div className="guild-information-copy"><h4>{tr('길드 소개')}</h4><p>{view.guild.description}</p></div>}
+        {view.guild.notice&&<div className="guild-information-copy guild-information-notice"><h4>{tr('길드 공지')}</h4><p>{view.guild.notice}</p></div>}
+      </section>
+    </CommerceDialog>}
     {invitedGarden&&<GardenVisit userId={invitedGarden} reducedMotion={player.settings.reducedMotion} onClose={()=>setInvitedGarden(null)}/>}
   </div>;
 }

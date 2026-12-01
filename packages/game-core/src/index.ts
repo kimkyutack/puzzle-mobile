@@ -1,10 +1,15 @@
+import {landmarkAfterHit,resolveLandmarkReaction,validateLandmarkBoard,landmarkFutureCount,type LandmarkReaction} from './garden-landmarks';
+import {STRATEGIC_TOPOLOGY_ENGINE_VERSION} from '@garden/contracts';
+import {craftAfterHit,resolveCraftReaction,validateCraftBoard,craftFloorKind,type CraftReaction} from './garden-craft';
+import {waterworksAfterHit,resolveWaterworksReaction,validateWaterworksBoard,type WaterworksReaction} from './garden-waterworks';
 import {advanceObstacleRails,releaseRail,validateCircuitPiece} from './garden-circuit';
+import {foundryAfterHit,prepareFoundryHit,resolveFoundryReaction,settleFoundry,validateFoundryBoard,type FoundryReaction} from './garden-foundry';
 import {frontierAfterBreak,validateFrontierPiece} from './garden-frontier';
 import {siegeCanHit,siegePriority,validateGardenSiege,validateSiegePiece} from './garden-siege';
 import {coveredGravityInlets,gravityFlow,gravityLanes as lanesFor} from './gravity-flow';
 import {validateGardenStage,createGardenStage,advanceGardenStage} from './garden-stages';
 export {connectedGardenCells,gardenStageGoal} from './garden-stages';
-import { COLORS, LEGACY_ENGINE_VERSION, supportsEngine, supportsPowerRainbow, supportsGardenMechanics, supportsBeehive, supportsOpenGardenStages, supportsImmediateGardenStages, supportsFlowGravity, supportsSeedDelivery, supportsGliderSwarm, supportsVisibleTargets, supportsObjectivePowers, supportsMatchFirst, supportsMixedRainbowRockets, supportsChapterObstacles, supportsContinuousRefill, perpendicularRockets, type Action, type ActionResult, type Color, type GameEvent, type GameState, type Goal, type LevelDefinition, type Obstacle, type PreBooster, type Special, type Tile } from '@garden/contracts';
+import { COLORS, LEGACY_ENGINE_VERSION, supportsEngine, supportsPowerRainbow, supportsGardenMechanics, supportsBeehive, supportsOpenGardenStages, supportsImmediateGardenStages, supportsFlowGravity, supportsSeedDelivery, supportsGliderSwarm, supportsVisibleTargets, supportsObjectivePowers, supportsMatchFirst, supportsMixedRainbowRockets, supportsRainbowFallback, supportsChapterObstacles, supportsContinuousRefill, perpendicularRockets, type Action, type ActionResult, type Color, type GameEvent, type GameState, type Goal, type LevelDefinition, type Obstacle, type PreBooster, type Special, type Tile } from '@garden/contracts';
 import {perimeterCells} from './perimeter';
 import {endpointPipe,pipeEnd,struckPipeEnd} from './endpoint-pipe';
 import {beeObstacle,type BeeFocus} from './beehive';
@@ -45,13 +50,14 @@ function goal(s:GameState,kind:Goal['kind'],amount=1):void {for(const g of s.goa
 function hitFrost(ctx:Context,at:number,effectId?:number):void{
  const {s}=ctx,cell=s.cells[at]!;
  if(!cell.frost)return;
- cell.frost--;goal(s,'frost');
- if(effectId!==undefined||supportsVisibleTargets(s.engineVersion))ctx.events.push({type:'hit',cells:[at],kind:'frost',effectId});
+ const kind=craftFloorKind(s);
+ cell.frost--;goal(s,kind);
+ if(effectId!==undefined||supportsVisibleTargets(s.engineVersion))ctx.events.push({type:'hit',cells:[at],kind,effectId});
 }
 export function validateLevel(level:LevelDefinition):string[] {
- const errors=[...validateGardenSiege(level),...validateGardenStage(level),...validateDevices(level),...validatePlanterGarden(level),...validateGardenPuzzle(level)]; const n=level.width*level.height;
+ const errors=[...validateLandmarkBoard(level),...validateCraftBoard(level),...validateWaterworksBoard(level),...validateFoundryBoard(level),...validateGardenSiege(level),...validateGardenStage(level),...validateDevices(level),...validatePlanterGarden(level),...validateGardenPuzzle(level)]; const n=level.width*level.height;
  if(!supportsEngine(level.engineVersion))errors.push('ENGINE_VERSION');
- if(level.journey&&level.frontier?.kind!=='expedition')errors.push('FRONTIER_JOURNEY');
+ if(level.journey&&level.frontier?.kind!=='expedition'&&level.landmark?.kind!=='waterfall')errors.push('FRONTIER_JOURNEY');
  if(level.circuit&&!['rail','boomerang','crystal'].includes(level.siege?.kind??''))errors.push('CIRCUIT_ENGINE');
  if(level.journey?.next&&!errors.includes('FRONTIER_JOURNEY')&&!errors.includes('FRONTIER_ENGINE'))errors.push(...validateLevel(level.journey.next).map(error=>'JOURNEY_'+error));
  if(level.powerRainbow&&!supportsPowerRainbow(level.engineVersion))errors.push('POWER_RAINBOW_ENGINE');
@@ -100,11 +106,17 @@ export function validateLevel(level:LevelDefinition):string[] {
  for(const g of level.goals){if(COLORS.includes(g.kind as Color)){if(!level.colors.includes(g.kind as Color))errors.push('GOAL_COLOR');continue;}if(g.kind==='combo'||g.kind==='special'||g.kind==='garden-water'||g.kind==='garden-route'||g.kind==='device')continue;else if(g.kind==='frost'){if(g.count!==Object.values(level.frost??{}).reduce((a,b)=>a+b,0))errors.push('GOAL_FROST');}else if(g.kind==='seed'){const seeds=(level.initial??[]).filter(t=>t?.kind==='seed').length+level.obstacles.reduce((a,o)=>a+(o.seeds??0),0);if(g.count!==seeds||!level.exits?.length)errors.push('GOAL_SEED');}
   else{
    const count=level.obstacles.reduce((sum,o)=>{
+    if(landmarkFutureCount(o,g.kind))return sum+landmarkFutureCount(o,g.kind);
+    if(level.craft?.kind==='snail'&&g.kind==='snail-slime'&&o.kind==='snail-house')return sum+(o.craft?.stock??0);
+    if(level.craft?.kind==='apple'&&g.kind==='apple-fruit'&&o.kind==='apple-bough')return sum+(o.craft?.stock??0);
+    if(level.craft?.kind==='gears'&&g.kind==='loose-gear'&&o.kind==='gear-cluster')return sum+3;
+    if(level.hydro?.kind==='sponge'&&g.kind==='water-puddle'&&o.kind==='sea-sponge')return sum+(o.hydro?.water??0);
+    if(level.foundry?.kind==='press'&&g.kind==='leaf-bale'&&o.kind==='leaf-press')return sum+1;
     if(o.contents?.kind===g.kind)return sum+o.footprint.length;
     if(o.kind===g.kind&&!gates.has(o.anchor))return sum+1;
     return sum+(g.kind==='soil-chip'&&o.kind==='soil-clod'?2:0);
    },0);
-   const expected=level.goldGarden&&g.kind==='crate'?count*level.moves:count;
+   const expected=(level.hydro?.kind==='sponge'&&g.kind==='water-puddle'||level.craft?.kind==='snail'&&g.kind==='snail-slime')?count+Object.values(level.frost??{}).reduce((a,b)=>a+b,0):level.foundry?.kind==='cart'&&g.kind==='honey-trail'?Object.values(level.frost??{}).reduce((a,b)=>a+b,0):level.goldGarden&&g.kind==='crate'?count*level.moves:count;
    if(g.count!==expected)errors.push('GOAL_OBSTACLE');
   }
  }
@@ -134,6 +146,10 @@ export function createGame(level:LevelDefinition,preBoosters:PreBooster[]=[]):Ga
  if(new Set(preBoosters).size!==preBoosters.length||preBoosters.some(b=>!['wind-row','bomb','rainbow'].includes(b)))throw new Error('INVALID_PREBOOSTERS');
  const s:GameState={engineVersion:level.engineVersion,levelId:level.id,width:level.width,height:level.height,cells:level.shape.map((exists,i)=>({exists,tile:null,frost:level.frost?.[i]??0,...(level.exits?.includes(i)?{exit:true}:{})})),obstacles:Object.fromEntries(level.obstacles.map(o=>[o.id,copy(o)])),goals:copy(level.goals),moves:level.moves,turn:0,rng:level.seed>>>0,nextTileId:1,effectSequence:0,status:'playing',colors:[...level.colors],gravity:lanesFor(level)};
  if(level.siege)s.siege=copy(level.siege);
+ if(level.hydro)s.hydro=copy(level.hydro);
+ if(level.landmark)s.landmark=copy(level.landmark);
+ if(level.craft)s.craft=copy(level.craft);
+ if(level.foundry)s.foundry=copy(level.foundry);
  if(level.circuit)s.circuit=copy(level.circuit);
  if(level.frontier)s.frontier=copy(level.frontier);
  if(level.journey)s.journey=copy(level.journey);
@@ -180,7 +196,7 @@ export function createGame(level:LevelDefinition,preBoosters:PreBooster[]=[]):Ga
 function rankedColors(s:GameState):Color[]{
  const prioritize=supportsObjectivePowers(s.engineVersion);
  const goals=new Map(s.goals.map(({kind,remaining})=>[kind,remaining]));
- const frostGoal=(goals.get('frost')??0)>0;
+ const frostGoal=(goals.get(craftFloorKind(s))??0)>0;
  const routes=new Set(prioritize?[...(s.gardenStage?.blocked??[]),...seedDropTargets(s)]:[]);
  const counts=new Map(s.colors.map(color=>[color,{tiles:0,collected:0,obstructions:0}]));
  for(const [at,{tile,frost,obstacleId}] of s.cells.entries()){
@@ -214,7 +230,7 @@ export function targetCells(s:GameState,excluded:Set<number>=new Set(),fusion=fa
  const prioritizeFrost=supportsObjectivePowers(s.engineVersion);
  const score=(i:number)=>{
   const c=s.cells[i]!,o=obstacleAt(s,i),t=c.tile;
-  const ice=c.frost&&active.has('frost')?400+c.frost:0;
+  const ice=c.frost&&active.has(craftFloorKind(s))?400+c.frost:0;
   // The glider can chip the ice even under a piece it normally cannot remove.
   if(t?.kind==='seed'||(o&&(o.cover||!siegeCanHit(o)||!chapterCanTarget(s,o,fusion)||!canHitObstacleRule(o,'glider-impact')||o.kind==='pot'||o.kind==='bud'||o.kind==='curtain'||(o.kind==='windmill'||o.kind==='sun-gate')||(o.kind==='cabinet'&&o.color)||endpointPipe(o,s.engineVersion)&&!pipeEnd(o,i)||s.gardenPuzzle&&!canHitPuzzleObstacle(s,o,'glider-impact',lit))))return prioritizeFrost&&ice?ice:-1;
   if(o&&siegePriority(s,o))return 600+siegePriority(s,o)*10+o.hp;
@@ -231,7 +247,7 @@ export function targetCells(s:GameState,excluded:Set<number>=new Set(),fusion=fa
 }
 interface GliderFlight {from:number;exclude:number[]}
 interface Swarm {cells:Set<number>;obstacles:Set<string>;flights:GliderFlight[]}
-interface Effect extends ChapterImpact {id:number;boomerangFrom?:number;crystalGroup?:string;crystalFrom?:number;assaultFrom?:number;siegeTarget?:string;siegeFrom?:number;frostHandled?:readonly number[];delivery?:{from:number;targetId:string};adjacent?:boolean;allowPot?:boolean;bee?:{from:number;focus:BeeFocus;payload?:Special};glider?:GliderFlight&{swarm?:Swarm};power?:Special;openedPlanters?:Obstacle[];puzzle?:PuzzleImpact;dominoFrom?:number;obstacleTargetId?:string;family?:Set<string>}
+interface Effect extends ChapterImpact {rainbowFallback?:{activation:GameEvent;from:number};id:number;landmark?:LandmarkReaction;craft?:CraftReaction;hydro?:WaterworksReaction;foundry?:FoundryReaction;boomerangFrom?:number;crystalGroup?:string;crystalFrom?:number;assaultFrom?:number;siegeTarget?:string;siegeFrom?:number;frostHandled?:readonly number[];delivery?:{from:number;targetId:string};adjacent?:boolean;allowPot?:boolean;bee?:{from:number;focus:BeeFocus;payload?:Special};glider?:GliderFlight&{swarm?:Swarm};power?:Special;openedPlanters?:Obstacle[];puzzle?:PuzzleImpact;dominoFrom?:number;obstacleTargetId?:string;family?:Set<string>}
 type CascadeCapture=(state:GameState,events:GameEvent[])=>void;
 interface Context extends ChapterTurn {crystalGroups?:Set<string>;family?:Set<string>;familyTiles?:Map<number,Set<string>>;s:GameState;events:GameEvent[];queue:Effect[];protected:Set<number>;triggered:Set<number>;mossHit:boolean;effects:number;capture?:CascadeCapture;updraft?:boolean;directMatches?:ReadonlySet<number>;twinHits?:Set<string>;chapterRules?:Set<string>}
 function excludeStruckTwins(ctx:Context,excluded:Set<number>):void{
@@ -256,7 +272,7 @@ function swarmTarget(ctx:Context,exclude:number[],swarm:Swarm):number|undefined 
  const {s}=ctx,excluded=new Set([...exclude,...ctx.protected]);
  excludeStruckTwins(ctx,excluded);
  const gates=deviceGates(s.devices?{devices:s.devices.steps}:{}),paths=s.gardenStage?.connected;
- const frostGoal=supportsObjectivePowers(s.engineVersion)&&s.goals.some(goal=>goal.kind==='frost'&&goal.remaining>0);
+ const frostGoal=supportsObjectivePowers(s.engineVersion)&&s.goals.some(goal=>goal.kind===(craftFloorKind(s))&&goal.remaining>0);
  const candidates=targetCells(s,excluded,ctx.fusion).filter(at=>{
   const cell=s.cells[at]!;
   if(frostGoal&&cell.frost)return true;
@@ -306,8 +322,24 @@ function enqueue(ctx:Context,cells:number[],kind:string,color?:Color,adjacent=fa
  const effect:Effect={id:++ctx.s.effectSequence,cells:unique(cells.filter(i=>valid(ctx.s,i))),kind,color,adjacent,allowPot,...(ctx.family?{family:ctx.family}:{})};
  ctx.queue.push(effect);return effect;
 }
+function liveRainbowTargets(ctx:Context,selected?:Color):number[]{
+ const s=ctx.s,available=s.cells.flatMap((cell,at)=>cell.tile?.kind==='normal'&&!blocked(s,at)&&!ctx.protected.has(at)?[at]:[]);
+ const present=new Set(available.map(at=>(s.cells[at]!.tile as Extract<Tile,{kind:'normal'}>).color));
+ const ranked=rankedColors(s).filter(color=>present.has(color)),first=selected&&present.has(selected)?selected:ranked[0];
+ const colors=new Set([first,...(s.powerRainbow?ranked.filter(color=>color!==first).slice(0,1):[])]);
+ return available.filter(at=>colors.has((s.cells[at]!.tile as Extract<Tile,{kind:'normal'}>).color));
+}
+function rainbowObstacleTargets(ctx:Context,from:number,excluded:readonly number[]=[]):number[]{
+ const s=ctx.s,active=new Set(s.goals.filter(g=>g.remaining>0).map(g=>g.kind));
+ const candidates=targetCells(s,new Set([from,...excluded,...ctx.protected]),ctx.fusion).filter(at=>!ctx.family?.has(s.cells[at]!.obstacleId??''));
+ const solid=candidates.filter(at=>s.cells[at]!.obstacleId||s.cells[at]!.frost||s.gardenStage?.blocked.includes(at));
+ const frontier=(at:number)=>Number(neighbors(s,at).some(n=>!s.cells[n]!.obstacleId&&!blocked(s,n)));
+ const objective=(at:number)=>Number(active.has(obstacleAt(s,at)?.kind??'frost')||!!s.cells[at]!.frost&&active.has(craftFloorKind(s)));
+ const targets=(solid.length?solid:candidates).sort((a,b)=>frontier(b)-frontier(a)||objective(b)-objective(a)||(obstacleAt(s,a)?.hp??s.cells[a]!.frost)-(obstacleAt(s,b)?.hp??s.cells[b]!.frost)||a-b);
+ const seen=new Set<string>();return targets.filter(at=>{const key=s.cells[at]!.obstacleId??`cell-${at}`;if(seen.has(key))return false;seen.add(key);return true;}).slice(0,s.powerRainbow?6:3);
+}
 function releaseBees(ctx:Context,from:number,count:number,payload?:Special):void {const focus:BeeFocus={};for(let strike=0;strike<count;strike++)ctx.queue.push({id:++ctx.s.effectSequence,cells:[],kind:'bee-impact',bee:{from,focus,payload},...(ctx.family?{family:ctx.family}:{})});}
-function activate(ctx:Context,at:number,kind:Special,color?:Color,swarm?:Swarm,sourceHandled=false):void {
+function activate(ctx:Context,at:number,kind:Special,color?:Color,swarm?:Swarm,sourceHandled=false,deferTarget=false):void {
  const s=ctx.s;goal(s,'special');const activation:GameEvent={type:'special',cells:[at],kind,...(kind==='rainbow'&&s.powerRainbow?{powered:true as const}:{})};ctx.events.push(activation);
  const blast=(cells:number[],kind:string)=>{
   const effect=enqueue(ctx,cells,kind);
@@ -333,10 +365,10 @@ function activate(ctx:Context,at:number,kind:Special,color?:Color,swarm?:Swarm,s
    blast(origin,kind);
    activation.effectId=ctx.queue.at(-1)!.id;
    swarm.flights.push({from:at,exclude:origin});
-  }else if(ctx.directMatches){
+  }else if(ctx.directMatches||deferTarget){
    activation.effectId=blast(origin,kind).id;
    const impact=enqueue(ctx,[],'glider-impact');
-   impact.glider={from:at,exclude:[...origin,...ctx.directMatches]};
+   impact.glider={from:at,exclude:[...origin,...(ctx.directMatches??[])]};
   }else{
    const target=gliderTarget(ctx,new Set(origin),at,true);blast(origin,kind);
    const impact=enqueue(ctx,[target],'glider-impact');
@@ -347,7 +379,8 @@ function activate(ctx:Context,at:number,kind:Special,color?:Color,swarm?:Swarm,s
  else if(kind==='beehive')releaseBees(ctx,at,3);
  else {
   const colors=rainbowColors(s,color);
-  enqueue(ctx,s.cells.flatMap((c,i)=>c.tile?.kind==='normal'&&colors.includes(c.tile.color)?[i]:[]),'rainbow',colors[0]);
+  const effect=enqueue(ctx,supportsRainbowFallback(s.engineVersion)?liveRainbowTargets(ctx,color):s.cells.flatMap((c,i)=>c.tile?.kind==='normal'&&colors.includes(c.tile.color)?[i]:[]),'rainbow',colors[0]);
+  if(supportsRainbowFallback(s.engineVersion))effect.rainbowFallback={activation,from:at};
   activation.effectId=s.effectSequence;
  }
 }
@@ -379,7 +412,13 @@ function combineInto(ctx:Context,at:number,a:Special,b:Special,other:number):voi
  }
  if(a==='rainbow'||b==='rainbow'){
   const replacement=a==='rainbow'?b:a,colors=rainbowColors(s);
-  const targets=s.cells.flatMap((c,i)=>c.tile?.kind==='normal'&&colors.includes(c.tile.color)&&!blocked(s,i)?[i]:[]);
+  const targets=supportsRainbowFallback(s.engineVersion)?liveRainbowTargets(ctx):s.cells.flatMap((c,i)=>c.tile?.kind==='normal'&&colors.includes(c.tile.color)&&!blocked(s,i)?[i]:[]);
+  if(!targets.length&&supportsRainbowFallback(s.engineVersion)){
+   activation.rainbowDirect=true;
+   const effect=enqueue(ctx,rainbowObstacleTargets(ctx,at,[other]),`rainbow+${replacement}`);effect.frostHandled=[at,other];activation.effectId=effect.id;
+   const child=ctx.events.length;activate(ctx,at,replacement,undefined,undefined,true,true);ctx.events[child]!.chainId=effect.id;
+   return;
+  }
   const rockets:Special[]|undefined=targets.length&&wind(replacement)&&supportsMixedRainbowRockets(s.engineVersion)?[]:undefined;
   if(rockets){
    // Balance both directions, then shuffle with the replay's RNG. Two or more conversions always mix.
@@ -400,7 +439,7 @@ function combineInto(ctx:Context,at:number,a:Special,b:Special,other:number):voi
  if(a==='beehive'||b==='beehive'){const partner=a==='beehive'?b:a;releaseBees(ctx,at,partner==='beehive'?6:partner==='glider'?5:3,partner==='bomb'||wind(partner)?partner:undefined);return;}
  if(a==='glider'&&b==='glider'){
   const launch=unique([at,...neighbors(s,at)]);
-  const frostGoal=supportsObjectivePowers(s.engineVersion)&&s.goals.some(goal=>goal.kind==='frost'&&goal.remaining>0);
+  const frostGoal=supportsObjectivePowers(s.engineVersion)&&s.goals.some(goal=>goal.kind===(craftFloorKind(s))&&goal.remaining>0);
   const selected=new Set<number>(frostGoal?[other,...launch]:[]);
   blast(launch,'glider-launch');
   for(let k=0;k<3;k++){
@@ -433,7 +472,7 @@ function damageObstacle(ctx:Context,id:string,effect:Effect,touched:Set<string>)
  if(o.kind==='cabinet'&&o.color&&!effect.allowPot&&effect.color!==o.color)return false;
  const end=endpointPipe(o,s.engineVersion)?struckPipeEnd(o,effect.cells,s.width,effect.adjacent):undefined;
  if(endpointPipe(o,s.engineVersion)&&!end)return false;
- const damage=o.kind==='linked-crystal'&&effect.kind==='crystal-chain'?o.hp:isGardenPuzzleObstacle(o.kind)?puzzleDamage(s,o,effect.kind,effect.puzzle??={}):o.kind==='curtain'&&effect.kind==='match'?effect.cells.length:1;
+ const damage=effect.kind==='foundry-collapse'?o.hp:o.kind==='linked-crystal'&&effect.kind==='crystal-chain'?o.hp:isGardenPuzzleObstacle(o.kind)?puzzleDamage(s,o,effect.kind,effect.puzzle??={}):o.kind==='curtain'&&effect.kind==='match'?effect.cells.length:1;
  if(!damage)return false;
  if(o.rule==='twin'&&effect.kind!=='twin-release'){
   const seen=ctx.twinHits??=new Set();
@@ -450,11 +489,20 @@ function damageObstacle(ctx:Context,id:string,effect:Effect,touched:Set<string>)
  if(o.rule!==undefined)updateRuleAfterHit(s,o,effect.kind,effect.color);
  if(o.chapter&&o.hp>0)chapterAfterHit(s,o,ctx.events,ctx.protected);
  if(o.kind==='pipe'&&o.hp>0){const freed=end==='end'?o.footprint.pop()!:o.footprint.shift()!;delete s.cells[freed]!.obstacleId;o.anchor=o.footprint[0]!;}
+ prepareFoundryHit(o);
+ const reactions=foundryAfterHit(s,o,effect.id);
+ const hydroReactions=waterworksAfterHit(s,o,effect.id);
+ const craftReactions=craftAfterHit(s,o,effect.id);
+ const landmarkReactions=landmarkAfterHit(s,o,effect.id);
  const authored=isBreakableObstacle(o.kind)||['pipe','bud','carousel','curtain'].includes(o.kind)||supportsContinuousRefill(s.engineVersion)&&o.kind==='crate';
  const revealed=o.hp===0&&o.contents?revealedObstacles(o):[];
  const slid=o.chapter?.kind==='slide'&&o.anchor!==hitCells[0];
  ctx.events.push({type:'hit',cells:hitCells,kind:o.kind,effectId:effect.id,
   ...(slid?{from:hitCells[0],to:o.anchor}:{}),...(authored?{obstacleId:id,obstacleAfter:o.hp>0?copy(o):revealed.length===1?revealed[0]!:null}:{})});
+ for(const reaction of landmarkReactions)ctx.queue.push({id:++s.effectSequence,kind:'landmark-impact',cells:[],landmark:reaction});
+ for(const reaction of craftReactions)ctx.queue.push({id:++s.effectSequence,kind:'craft-'+reaction.kind+'-impact',cells:[],craft:reaction});
+ for(const reaction of hydroReactions)ctx.queue.push({id:++s.effectSequence,kind:'waterworks-'+reaction.kind+'-impact',cells:[],hydro:reaction});
+ for(const reaction of reactions)ctx.queue.push({id:++s.effectSequence,kind:'foundry-'+reaction.kind+'-impact',cells:[],foundry:reaction});
  if(o.kind==='petal-launcher'&&o.link){
   const target=s.obstacles[o.link];
   if(target)ctx.queue.push({id:++s.effectSequence,cells:[target.anchor],kind:'petal-disc-impact',delivery:{from:o.anchor,targetId:o.link}});
@@ -534,6 +582,27 @@ function processEffects(ctx:Context):void {
 }
 function processQueue(ctx:Context,s:GameState):void {
  while(ctx.queue.length){if(++ctx.effects>MAX_EFFECTS)throw new Error('EFFECT_LIMIT');const effect=ctx.queue.shift()!,touched=effect.family??new Set<string>();ctx.family=effect.family;
+  if(effect.rainbowFallback){
+   const live=effect.cells.filter(at=>s.cells[at]?.tile?.kind==='normal'&&!blocked(s,at)&&!ctx.protected.has(at));
+   effect.cells=live.length?live:liveRainbowTargets(ctx,effect.color);
+   if(!effect.cells.length){effect.rainbowFallback.activation.rainbowDirect=true;effect.cells=rainbowObstacleTargets(ctx,effect.rainbowFallback.from);}
+  }
+  if(effect.landmark){
+   resolveLandmarkReaction(s,effect.landmark,ctx.events,effect.id,id=>damageObstacle(ctx,id,{...effect,landmark:undefined},touched));
+   continue;
+  }
+  if(effect.craft){
+   resolveCraftReaction(s,effect.craft,ctx.events,effect.id,id=>damageObstacle(ctx,id,{...effect,craft:undefined},touched));
+   continue;
+  }
+  if(effect.hydro){
+   resolveWaterworksReaction(s,effect.hydro,ctx.events,effect.id,id=>damageObstacle(ctx,id,{...effect,hydro:undefined},touched));
+   continue;
+  }
+  if(effect.foundry){
+   resolveFoundryReaction(s,effect.foundry,ctx.events,effect.id,(id,collapse)=>damageObstacle(ctx,id,{...effect,foundry:undefined,kind:collapse?'foundry-collapse':effect.kind},touched));
+   continue;
+  }
   if(effect.power){
    activate(ctx,effect.cells[0]!,effect.power,effect.color,undefined,true);
    continue;
@@ -666,6 +735,8 @@ function matchCreationCells(s:GameState,matches:Match[]):Set<number> {
 }
 function resolveMatches(ctx:Context,matches:Match[],cascade:boolean):void {
  const s=ctx.s;ctx.protected=matchCreationCells(s,matches);
+ const safeCreation=s.engineVersion===STRATEGIC_TOPOLOGY_ENGINE_VERSION;
+ const originals=new Map(safeCreation?matches.filter(m=>m.kind&&ctx.protected.has(m.anchor)).map(m=>[m.anchor,s.cells[m.anchor]!.tile?.id]):[]);
  const pending=ctx.directMatches?ctx.queue.splice(0):[];
  // Every group is one effect. Creation cells are immune to all removals in this whole match phase.
  for(const m of matches){
@@ -675,7 +746,24 @@ function resolveMatches(ctx:Context,matches:Match[],cascade:boolean):void {
  }
  ctx.queue.push(...pending);
  processEffects(ctx);
- for(const m of matches)if(m.kind&&ctx.protected.has(m.anchor)){const old=s.cells[m.anchor]!.tile;if(old?.kind==='normal')goal(s,old.color);s.cells[m.anchor]!.tile={id:s.nextTileId++,kind:m.kind};hitFrost(ctx,m.anchor);ctx.events.push({type:'spawn',cells:[m.anchor],kind:m.kind});}
+ for(const m of matches)if(m.kind&&ctx.protected.has(m.anchor)){
+  let at=m.anchor;
+  if(safeCreation){
+   // A moving machine can enter the original creation cell while match hits
+   // resolve. Consume the actual matched tile wherever it was displaced, then
+   // keep the earned power on a real free cell instead of inside the machine.
+   const original=originals.get(m.anchor),from=original===undefined?-1:s.cells.findIndex(c=>c.tile?.id===original);
+   if(from>=0){const old=s.cells[from]!.tile!;if(old.kind==='normal')goal(s,old.color);s.cells[from]!.tile=null;if(from!==m.anchor)ctx.events.push({type:'remove',cells:[from],kind:old.kind==='normal'?old.color:old.kind});}
+   const vacant=(i:number)=>valid(s,i)&&!obstacleAt(s,i)&&!s.cells[i]!.tile;
+   if(!vacant(at)){
+    const distance=(i:number)=>Math.abs(i%s.width-m.anchor%s.width)+Math.abs(Math.floor(i/s.width)-Math.floor(m.anchor/s.width));
+    const candidates=m.cells.filter(vacant).sort((a,b)=>distance(a)-distance(b)||a-b);
+    at=candidates[0]??s.cells.flatMap((_,i)=>vacant(i)?[i]:[]).sort((a,b)=>distance(a)-distance(b)||a-b)[0]!;
+    if(at===undefined)throw Error('EARNED_POWER_SPACE');
+   }
+  }else{const old=s.cells[at]!.tile;if(old?.kind==='normal')goal(s,old.color);}
+  s.cells[at]!.tile={id:s.nextTileId++,kind:m.kind};hitFrost(ctx,m.anchor);ctx.events.push({type:'spawn',cells:[at],kind:m.kind});
+ }
  ctx.protected.clear();
  ctx.directMatches=undefined;
 }
@@ -727,6 +815,7 @@ function gravity(ctx:Context):void {
  if(s.goldGarden&&s.moves===0)return;
  const direction=ctx.updraft?-1:1,covered=coveredGravityInlets(s,direction);
  const continuous=supportsContinuousRefill(s.engineVersion);
+ if(s.foundry)settleFoundry(s,ctx.events);
  if(continuous)settleCrates(ctx);
  // Restore the coin lanes after all queued hits have settled. New coins can only be hit next turn.
  if(s.goldGarden)for(const at of s.goldGarden.coinCells){
@@ -988,7 +1077,7 @@ function resolveAction(input:GameState,action:Action,capture?:CascadeCapture):Ac
    const incoming=createGame(s.journey.next),offset=s.nextTileId;
    for(const cell of incoming.cells)if(cell.tile)cell.tile.id+=offset;
    const moves=s.moves,turn=s.turn,effectSequence=s.effectSequence,power=s.powerRainbow;
-   for(const key of ['siege','frontier','circuit','journey','gardenStage','gardenPuzzle','devices','goldGarden'] as const)delete s[key];
+   for(const key of ['landmark','craft','hydro','foundry','siege','frontier','circuit','journey','gardenStage','gardenPuzzle','devices','goldGarden'] as const)delete s[key];
    Object.assign(s,incoming,{moves,turn,effectSequence,nextTileId:incoming.nextTileId+offset});
    if(power)s.powerRainbow=true;
    events.push({type:'mechanic',kind:'journey-transition',cells:[],from:1,to:2});

@@ -5,6 +5,20 @@ import {placedAnimalArt,residentArtBounds,residentDirectionArt} from '../apps/cl
 import {WORLD_ART} from '../apps/client/src/garden-world/assets';
 
 describe('four diagonal resident walks',()=>{
+ it('gives every garden animal distinct front/rear walk cycles instead of static thumbnail aliases',()=>{
+  for(const animal of DECORATIONS.filter(item=>item.category==='animal')){
+   const front=Array.from({length:4},(_,frame)=>WORLD_ART[`resident-walk:${animal.id}:front:${frame}`]);
+   const rear=Array.from({length:4},(_,frame)=>WORLD_ART[`resident-walk:${animal.id}:rear:${frame}`]);
+   expect(front.every(Boolean),animal.id+' front frames').toBe(true);
+   expect(rear.every(Boolean),animal.id+' rear frames').toBe(true);
+   expect(new Set(front).size,animal.id+' animated front').toBe(4);
+   expect(new Set(rear).size,animal.id+' animated rear').toBe(4);
+   expect(front.some(url=>rear.includes(url)),animal.id+' separate views').toBe(false);
+   expect(rear.includes(WORLD_ART[animal.id]),animal.id+' uphill view').toBe(false);
+   expect(WORLD_ART[animal.id+':rear'],animal.id+' rear idle').toBeTruthy();
+   expect(WORLD_ART[animal.id+':rear'],animal.id+' rear idle facing').not.toBe(WORLD_ART[animal.id]);
+  }
+ });
  it('faces the actual projected direction for humans and animals, including both uphill paths',()=>{
   const cases=[{dx:1,dy:0,rear:false,facing:1,direction:'se'},{dx:0,dy:1,rear:false,facing:-1,direction:'sw'},{dx:0,dy:-1,rear:true,facing:1,direction:'ne'},{dx:-1,dy:0,rear:true,facing:-1,direction:'nw'}] as const;
   for(const animal of [false,true])for(const c of cases){

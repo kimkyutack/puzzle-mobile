@@ -1,0 +1,56 @@
+{
+  "generator": "built-in image_gen",
+  "references": "Approved campaign-41 concept sheets B, C and D; used for visual style only.",
+  "assets": [
+    {
+      "kind": "paper-sluice",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-b829c1a2-24f4-43d4-82f3-9921fdba0970.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/paper-sluice.png"
+    },
+    {
+      "kind": "seedling-train",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-cd199687-4ec4-41a0-9c89-c8bffc7ef928.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/seedling-train.png"
+    },
+    {
+      "kind": "glass-dome",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-3692fc5c-36f3-4743-a45f-2a0fe8c1ec55.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/glass-dome.png"
+    },
+    {
+      "kind": "droplet-lens",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-58d777c8-23e1-4923-aa91-840f1346ec6e.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/droplet-lens.png"
+    },
+    {
+      "kind": "pearl-fountain",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-81f7dd97-3cd4-480e-9110-37e216f5fbc7.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/pearl-fountain.png"
+    },
+    {
+      "kind": "sea-sponge",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-f8d9f156-45cb-40b9-9ed3-6f9154244282.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/sea-sponge.png"
+    },
+    {
+      "kind": "ice-waterwheel",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-c4ffb412-5d84-4f63-af21-3a14e09abb80.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/ice-waterwheel.png"
+    },
+    {
+      "kind": "stained-window",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-45183a85-407b-4e62-91f2-8de0ac66dc83.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/stained-window.png"
+    },
+    {
+      "kind": "chestnut-burr",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-6df168f0-f709-481e-8ca6-cfdf177727cb.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/chestnut-burr.png"
+    },
+    {
+      "kind": "ant-crossing",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-963f95f8-4e82-43dd-bab4-66029ca5c636.png",
+      "workspace": "packages/assets/garden-waterworks-v2/source/ant-crossing.png"
+    }
+  ]
+}

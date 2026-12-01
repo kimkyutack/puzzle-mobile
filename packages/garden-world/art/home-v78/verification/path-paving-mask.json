@@ -1,0 +1,15 @@
+{
+  "source": "runtime/path.webp",
+  "output": "runtime/path-paving.webp",
+  "width": 256,
+  "height": 128,
+  "sourceSha256": "7ca8e53e8fbf52bac314bbfdea46d7fa01f5177606d4f393f4ad1d0d32ac1e66",
+  "originalPathUnchanged": true,
+  "rule": "Modify only alpha for green-dominant pixels G>R and G>B. Smoothstep transition at G-R=0..5; G-R>=5 becomes transparent. RGB never modified.",
+  "fullyRemoved": 7799,
+  "softened": 266,
+  "unchangedStone": 9310,
+  "stoneRgbMismatches": 0,
+  "stoneAlphaMismatches": 0,
+  "nonGreenAlphaChanges": 0
+}

@@ -1,8 +1,9 @@
-import {COLORS,supportsContinuousRefill,type LevelDefinition,type Obstacle} from '@garden/contracts';
+import {supportsContinuousRefill,type LevelDefinition,type Obstacle} from '@garden/contracts';
 import {unsuppliedTileCells} from './refill-corridors';
+import {withCampaignMoveBudget} from './campaign-moves';
 
 /** Content-only revision: saved Run.level and the simulation rules are unchanged. */
-export const CAMPAIGN_PRESSURE_VERSION='campaign-pressure-v90';
+export const CAMPAIGN_PRESSURE_VERSION='campaign-pressure-v126';
 const rank={normal:0,hard:1,super:2} as const;
 const denseKinds=new Set<Obstacle['kind']>(['crate','urn','supply-crate','tea-caddy','honeycomb','acorn-nest','cloud-pillow','mushroom-cluster','crystal-geode']);
 // Remote targets have exact ammunition/link invariants. Increase the effort at
@@ -19,12 +20,11 @@ const layerCaps:Partial<Record<Obstacle['kind'],number>>={
 export function campaignPressureProfile(id:number,difficulty:LevelDefinition['difficulty']){
  const challenge=rank[difficulty];
  // A continuous curve between 100-level checkpoints avoids the old 401–2000
- // plateau. The visible amount/layers and move pressure share this progression.
+ // plateau. Progression changes the visible obstacle population and layers.
  const growth=Math.log2(1+Math.max(0,id-50)/100);
  const ramp=id<50?Math.max(0,(id-30)/20):1;
  return {
   growth,ramp,challenge,
-  moveRatio:id<50?1-.07*ramp:Math.max(.55,.84-challenge*.065-growth*.025),
   layerShare:Math.min(1,ramp*(.28+challenge*.18+growth*.1)),
   extraPieces:id<50?0:3+Math.floor(growth*1.2)+challenge*2,
   bankShare:id<50?0:Math.min(.48,.27+challenge*.06+growth*.025),
@@ -102,7 +102,7 @@ function expandBank(level:LevelDefinition,extra:number,bankShare:number):LevelDe
 
 export function campaignPressureLevel(source:LevelDefinition):LevelDefinition{
  if(source.id<=30||!supportsContinuousRefill(source.engineVersion)||teaching(source)||source.goldGarden||
-  source.version.includes(CAMPAIGN_PRESSURE_VERSION))return source;
+  source.version.includes(CAMPAIGN_PRESSURE_VERSION))return withCampaignMoveBudget(source);
  const profile=campaignPressureProfile(source.id,source.difficulty);
  let level=expandBank(source,profile.extraPieces,profile.bankShare);
  level={...level,obstacles:thicken(level,profile.layerShare)};
@@ -132,16 +132,9 @@ export function campaignPressureLevel(source:LevelDefinition):LevelDefinition{
   // Deterministic distributed gates; every one is visible under a real tile.
   const target=Math.min(eligible.length,source.id>=50?18+profile.extraGates:profile.extraGates);
   for(let i=0;i<target;i++)blocked.add(eligible[Math.floor(i*eligible.length/target)]!);
-  const colorCount=source.id>=200?6:source.id>=50?5:level.colors.length;
-  const colors=[...level.colors,...COLORS.filter(color=>!level.colors.includes(color))].slice(0,colorCount);
-  level={...level,colors,gardenStage:{...stage,gates:stage.channels.filter(at=>blocked.has(at))}};
+  level={...level,gardenStage:{...stage,gates:stage.channels.filter(at=>blocked.has(at))}};
  }
- const chain=source.strategy?.id.startsWith('chain-campaign/');
- const floor=chain?5:source.id<50?12:source.gardenStage?8:12-profile.challenge;
- // Remove inherited generosity rather than keeping Math.max(oldMoves, floor).
- const baseMoves=source.gardenStage&&source.id>=50?Math.min(source.moves,12):source.moves;
- const moves=Math.max(floor,Math.floor(baseMoves*profile.moveRatio));
- return {...level,moves:Math.min(source.moves,moves),version:source.version+':'+CAMPAIGN_PRESSURE_VERSION,
+ return withCampaignMoveBudget({...level,version:source.version+':'+CAMPAIGN_PRESSURE_VERSION,
   ...(level.journey?.next?{journey:{...level.journey,next:campaignPressureLevel(level.journey.next)}}:{}),
- };
+ });
 }

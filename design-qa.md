@@ -403,3 +403,28 @@ final result: passed
 final result: passed
 
 사용자 피드백으로 v106의 선물 배경 잔여 조각과 카드 색상 불일치를 P2로 수정했다. 홈 전용 투명 선물·노랑/하늘색 raster 면을 새로 적용했다. 접기·펼치기에 320ms 슬라이드를 추가하고 실제 App에서 양방향 각각 15개의 중간 높이와 메인 버튼/푸터의 고정 좌표를 확인했다. [새 이미지·실제 화면·프레임 측정](docs/home-progress-v107-v108-side.md). TypeScript/Vite 빌드 통과, 운영 배포·네이티브 동기화 없음.
+
+## 2026-11-24 — Garden Pass path v128
+
+- Source visual truth: `packages/assets/garden-pass-v128/source/selected-garden-path.png` (853×1844).
+- Final implementation: `output/verification/garden-pass-v128/pass-final-color.png`,390×844 CSS/pixels,DPR1,lossless PNG. Source resized to390×844 for comparison; modal measured376.75×738 at(6.625,68.797). Reward state:90points,free1–8claimed,current9,premiumunowned. Rewards deliberately use the real catalogue.
+- Full comparison: `output/verification/garden-pass-v128/compare-final-color.png`. Focused evidence: `compare-header-color.png`,`compare-chip-color.png`,`compare-rewards-color.png`,`compare-footer-color.png` in the same directory.
+- P2 iteration1: inherited heading offsets/paragraph ink, missing portal-independent sizing and button-card spacing. Fixed scoped styles and original raster labels/materials; first comparison is retained as `compare-first.png`.
+- P2 iteration2: whole clean-plate rendering changed lawn/plinth RGB; the time chip reused a gold-tinted free label, with wrong icon/type scale. Retained original artwork outside the actual content-removal masks, replaced the chip with its blue frame/calendar/painted Korean label, sampled live navy/brown colors, aligned check/lock alpha bounds and source close mark. Representative runtime palette matches original exactly at five audited points.
+- Typography: static Korean display lettering comes from the source; live values use existing Jua/Lilita game fonts. Localized text uses the existing locale family. Measured source chip geometry and live text fit were checked, including14days,12hours and2minutes at320px.
+- Layout: all30tiers/60cells share one scroll; no range pagination. Header/footer stay fixed, last tier is reachable, claim9advances10 and claim30stays30. Source relative proportions retained on portrait breakpoints.
+- Color/tokens: original blue/gold/lawn paint is retained; chip value `#082088`,stage `#683808`. No global saturation filter. See `palette-audit.json`.
+- Image quality: local lossless WebP assets; genuine alpha masks for source state marks/highlight; no replacement CSS/SVG drawings. Final color comparisons use lossless PNG because JPEG derivatives softened chroma and edges.
+- Copy/content: real prize type/quantity/ownership/claim eligibility remain authoritative. Actual season time is live. Existing premium summary/purchase route preserved; all store actions in browser were fixture-only entry checks.
+- Accessibility/responsiveness: semantic reward names/disabled states, keyboard-scroll region, close input, reduced-motion branch,320/390/430px and ko/en/ja checked. No image decode failures or final console errors.
+- Validation:25focusedtests,typecheck,client production build passed. Browser evidence: `browser-results.json` and `browser-color-results.json`. No deploy/native sync.
+- P3 follow-up only: dynamic numerals/localized glyph rasterization follow the platform font renderer, rather than literal fixed bitmap digits from the generated mock.
+- final result: passed
+
+## Animal rescue scene v129 — 2026-11-25
+
+- Authority: supplied locked/open-cage 852×1846 PNGs; original RGB retained outside live text/reward masks. Decorations and the original panda are extracted artwork rather than recreated CSS shapes.
+- States: first stage, intermediate progress, daily quota exhausted, resumable saved win, ten stages complete, unavailable week; shared guide practice and pinball/water preserved.
+- Actual existing weekly component exercised in an isolated synthetic fixture. A saved legal stage-10 action log is replayed by the actual client and validated by the fixture finish handler, then the UI changes to open-door completion and navigates to `garden-bag`.
+- 320×568, 390×844, 430×932; native safe-area simulation plus exact-aspect web comparison. Korean/English/Japanese, panda/fennec/red-panda. Lossless PNG captures and RGB audit under `output/verification/rescue-scene-v129/`.
+- Existing API/content/animal/guide tests and production typecheck/build pass. Existing large-chunk build warning remains. No live account, Worker or native release verification is claimed.

@@ -1,0 +1,7 @@
+{
+  "method": "Built-in image_gen edit",
+  "input": "attendance-calendar-v111.webp",
+  "output": "attendance-calendar-v132-source.png",
+  "request": "Remove only the lower cream summary tray and extend the original picnic cloth. Preserve the seven envelopes and upper scene. No painted text or button.",
+  "prompt": "Edit this exact mobile game attendance-calendar background. Preserve original canvas aspect ratio, all upper scenery, the positions, shapes, size, colors, shadows and highlights of all SEVEN envelopes and their red/purple date pills exactly. Change ONLY the bottom area below all envelopes (roughly y=1000 to bottom on the 1024x1396 input): remove the entire large cream/yellow rounded rectangular summary backplate and its border/shadow, replacing it seamlessly with a continuation of the original pink-and-white gingham picnic cloth. Preserve bottom corner foliage and the original lighting/perspective. Leave the bottom cloth area empty for a live game button that will be added in code. Do not draw a button, text, numbers, coins, tools, symbols, borders or a new panel. Keep all seven envelopes and all upper pixels unchanged. Production game UI texture edit, same bright polished casual mobile game art."
+}

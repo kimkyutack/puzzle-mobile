@@ -1,0 +1,112 @@
+/* Selected concept 3. Paint is extracted raster artwork; all rewards stay live. */
+.modal-layer.garden-pass-modal[role=dialog]{padding-inline:0}
+.modal-layer.garden-pass-modal[role=dialog]>.modal{container-type:inline-size;width:min(96.6vw,430px);max-width:430px;height:min(189.35vw,843px,calc(100dvh - var(--safe-top) - var(--safe-bottom) - 40px));max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 40px);min-height:0;padding:0!important;isolation:isolate;background:none;overflow:visible}
+.modal-layer.garden-pass-modal[role=dialog]>.modal>[data-local-frame]{display:none}
+.modal-layer.garden-pass-modal[role=dialog]>.modal::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-style:solid;border-color:transparent;border-width:15.66cqw 4.13cqw 9.1cqw;border-image-source:url('../../../packages/assets/garden-pass-v128/runtime/frame.webp');border-image-slice:129 34 75;border-image-width:1;border-image-repeat:stretch}
+.modal-layer.garden-pass-modal[role=dialog]>.modal>.modal-heading{position:absolute;inset:0 0 auto;height:15.6cqw;min-height:0;padding:0;margin:0;display:grid;place-items:center;overflow:visible;z-index:5}
+.modal-layer.garden-pass-modal[role=dialog] .modal-heading h2{margin:0!important;padding:0 11cqw;color:#fff6d5;font:400 7.2cqw/1.12 var(--font-game-ui);text-shadow:0 .6cqw 0 #61400d,0 -.16cqw 0 #fff3c9;letter-spacing:0;white-space:nowrap;transform:none}
+.modal-layer.garden-pass-modal[role=dialog]>.modal>.modal-heading>.icon-button{position:absolute;right:1.3cqw;top:.9cqw;width:12cqw;height:12cqw;min-height:0;padding:0;margin:0;display:grid;place-items:center}
+.modal-layer.garden-pass-modal[role=dialog] .modal-heading>.icon-button>.icon{width:12cqw;height:12cqw}
+.modal-layer.garden-pass-modal[role=dialog] .modal>.modal-content{position:relative;inset:auto;display:flex;flex-direction:column;flex:1;min-height:0;max-height:none!important;width:93.94%;margin:15.55cqw auto 6.9cqw;padding:0!important;overflow:hidden;border-radius:3cqw 3cqw 1cqw 1cqw;container-type:inline-size}
+.modal-layer.garden-pass-modal[role=dialog] .garden-pass{position:relative;inset:auto;display:flex;flex-direction:column;flex:1;gap:0;min-height:0;min-width:0;padding:0!important;background:none!important;border:0;border-radius:0;color:#163a60;font-family:var(--font-game-ui)}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-header{position:relative;flex:none;margin:0;padding:0}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero{position:relative;width:100%;aspect-ratio:774/171;overflow:hidden}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>img{display:block;width:100%;height:100%;object-fit:fill}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>p{position:absolute;left:38.5%;right:5%;top:14%;margin:0!important;padding:0;color:#fff;font:400 4.2cqw/1.3 var(--font-game-ui);text-align:center;letter-spacing:-.1cqw;white-space:nowrap;text-shadow:0 .5cqw 0 #092d76,.3cqw 0 #092d76,-.3cqw 0 #092d76,0 -.3cqw #092d76}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time{position:absolute;left:47.8%;top:49%;width:32.5%;height:35%;display:flex;align-items:center;justify-content:center;gap:1cqw;background:url('../../../packages/assets/garden-pass-v128/runtime/time-pill.webp') center/100% 100% no-repeat;padding:0 1cqw .25cqw;color:#07296c;font:400 3.9cqw/1 var(--font-game-ui);white-space:nowrap}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>img{width:4.5cqw;height:4.5cqw;object-fit:contain;flex:none}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-progress-band{position:relative;display:block;aspect-ratio:774/78;background:url('../../../packages/assets/garden-pass-v128/runtime/progress-band.webp') center/100% 100% no-repeat}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-points-note{position:absolute;inset:0 auto 0 4.5%;width:26%;display:flex;align-items:center;justify-content:center;gap:1cqw;color:#fff;font:400 3.5cqw/1.1 var(--font-game-ui);text-shadow:0 .35cqw #0d3072;white-space:nowrap}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-points-note>.icon{width:5.2cqw;height:5.2cqw;flex:none;object-fit:contain}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-meter{position:absolute;left:38.4%;right:6.1%;top:19%;height:61%;border:1px solid #c3dcff;border-radius:7cqw;background:#244b98;isolation:isolate}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-meter-fill{position:absolute;inset:0 auto 0 0;overflow:hidden;border-radius:7cqw;z-index:-1}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-meter-fill>img{display:block;width:56cqw;max-width:none;height:100%;object-fit:fill}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-meter>.icon{position:absolute;left:-4.3cqw;top:-1.15cqw;width:7.7cqw;height:7.7cqw;object-fit:contain;z-index:2}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-meter>strong{position:absolute;inset:0;display:grid;place-items:center;padding-top:.2cqw;color:#fff6d8;font:400 5cqw/1 var(--font-game-number);text-shadow:0 .45cqw 0 #704315}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-rewards{position:relative;display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden;background:#548f24}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-track-head{position:relative;flex:none;width:100%;aspect-ratio:774/86;background:url('../../../packages/assets/garden-pass-v128/runtime/track-head.webp') center/100% 100% no-repeat}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-track-head>strong{position:absolute;left:12.4%;top:16%;width:26.1%;height:68%;display:grid;place-items:center;color:#0a3760;font:400 5.4cqw/1 var(--font-game-ui);text-shadow:0 .25cqw #fff;white-space:nowrap}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-track-head>strong:last-child{left:58.4%;width:29.9%;color:#67400c;font-size:5.2cqw}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-scroll{position:relative;min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffca51 #456a2c;touch-action:pan-y;scroll-padding-block:0;outline-offset:-3px}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-scroll::-webkit-scrollbar{width:6px}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-scroll::-webkit-scrollbar-track{background:#456a2c}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-scroll::-webkit-scrollbar-thumb{background:#ffca51;border-radius:5px}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-list{position:relative;width:100%;margin:0;padding:0;list-style:none}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-row{position:relative;width:100%;aspect-ratio:774/200;margin:0;padding:0;min-height:0;isolation:isolate}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-row-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:-1}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-row>button{position:absolute;min-width:0;min-height:0;margin:0;padding:0;background:none!important;border:0!important;border-radius:0;box-shadow:none!important;filter:none!important;opacity:1!important;outline-offset:-2px}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-row>button:focus-visible{outline:2px solid #fff;outline-offset:-1px}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-number{left:41.5%;top:29%;width:15.3%;height:38%;display:grid;place-items:center;color:#704414;font:400 5.1cqw/1 var(--font-game-number);text-shadow:0 .25cqw #fff6ce}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-prize{left:8.2%;top:10%;width:33.3%;height:78%;display:flex;align-items:center;justify-content:center}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-prize[data-track=premium]{left:58.3%}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-prize-content{display:flex;align-items:center;justify-content:center;gap:1.6cqw;width:94%;height:75%;padding-bottom:3cqw;white-space:nowrap}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-prize-content>.icon{width:11.5cqw!important;height:11.5cqw!important;flex:none;object-fit:contain}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-prize-content>.pass-prize-image{width:13.5cqw;height:14cqw;object-fit:contain;flex:none}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-prize-content>strong{color:#19365d;font:400 5.3cqw/1 var(--font-game-number);text-shadow:0 .2cqw #e8f4ff;flex:none}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-prize[data-track=premium] .pass-path-prize-content>strong{text-shadow:0 .2cqw #fff2bd}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-check,.garden-pass-modal .pass-path-lock{position:absolute;object-fit:contain;pointer-events:none}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-check{right:-1.7cqw;bottom:3cqw;width:8cqw;height:8cqw}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-lock{right:1cqw;top:-.5cqw;width:5.5cqw;height:6.3cqw}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions{position:relative;order:0;inset:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr);align-items:center;flex:none;gap:1cqw;width:100%;padding:0 1.25cqw!important;margin:0;min-height:16.2cqw;background:url('../../../packages/assets/garden-pass-v128/runtime/row-d.webp') center bottom/100% auto no-repeat;z-index:2}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>.game-button{position:relative;inset:auto;width:100%!important;height:16cqw;min-height:0!important;margin:0;padding:.3cqw 1.8cqw 1.8cqw!important;background:url('../../../packages/assets/garden-pass-v128/runtime/button-green.webp') center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;filter:none;font:400 5.3cqw/1 var(--font-game-ui)!important;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:1cqw;color:#fff;text-shadow:0 .5cqw 0 #2a5b0d;isolation:isolate}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>.game-button.gold{background-image:url('../../../packages/assets/garden-pass-v128/runtime/button-gold.webp')!important;text-shadow:0 .5cqw 0 #a34a06}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>.game-button>.icon{width:8cqw;height:8cqw;object-fit:contain;flex:none}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>.game-button>.button-label{position:relative;z-index:1;min-width:0;line-height:1.2}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>.game-button:active{transform:translateY(1px)}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>p{position:relative;inset:auto;width:auto;display:flex;gap:1cqw;align-items:center;justify-content:center;padding:1cqw!important;min-height:12cqw;margin:0!important;border-radius:0;background:none!important;color:#fffdf0!important;font:400 3.4cqw/1.2 var(--font-game-ui);text-shadow:0 1px #314814}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>p .icon{width:6cqw;height:6cqw;flex:none}
+.modal-layer.garden-pass-modal[role=dialog] .pass-guild-gifts-open{position:absolute;right:3cqw;bottom:8cqw;width:9cqw;height:9cqw;z-index:5}
+.modal-layer.garden-pass-modal[role=dialog] .pass-guild-gifts-open .icon-button,.garden-pass-modal .pass-guild-gifts-open .icon{width:100%;height:100%;padding:0}
+html:not([lang=ko]) .modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>p{font-size:3.55cqw;white-space:normal;line-height:1.15;top:9%}
+html:not([lang=ko]) .modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time{font-size:3.3cqw;left:44%;width:39%}
+html:not([lang=ko]) .modal-layer.garden-pass-modal[role=dialog] .pass-path-points-note{font-size:2.5cqw;white-space:normal;text-align:center}
+html:not([lang=ko]) .modal-layer.garden-pass-modal[role=dialog] .pass-path-track-head>strong{font-size:4.5cqw}
+html:not([lang=ko]) .modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>.game-button{font-size:4.2cqw!important}
+@media(max-height:620px){.modal-layer.garden-pass-modal[role=dialog]>.modal{height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px)}.garden-pass-modal .pass-path-hero{aspect-ratio:774/150}.garden-pass-modal .pass-path-hero>img{object-fit:cover;object-position:bottom}.garden-pass-modal .pass-path-prize-content>.icon{width:11.5cqw!important;height:11.5cqw!important}}
+/* Cancel older modal heading offsets and generic garden paragraph ink. */
+.modal-layer.garden-pass-modal[role=dialog]{padding-inline:0!important}
+.modal-layer.garden-pass-modal[role=dialog]>.modal{flex-shrink:0}
+.modal-layer.garden-pass-modal[role=dialog] .modal-heading h2{position:static!important;inset:auto!important;display:block;width:auto;height:auto;align-self:center;-webkit-text-stroke:0!important}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>p{color:#fff!important}
+.modal-layer.garden-pass-modal[role=dialog]>.modal::before{border-bottom-width:5.95cqw;border-image-slice:129 34 49}
+.modal-layer.garden-pass-modal[role=dialog] .modal>.modal-content{margin-bottom:5.95cqw}
+/* Korean lettering is part of the approved painted UI. Other locales use live type. */
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .modal-heading h2{color:transparent;text-shadow:none;background:url('../../../packages/assets/garden-pass-v128/runtime/title-ko.webp') center/contain no-repeat;padding:0;width:30cqw;height:9cqw;font-size:0}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>p{opacity:0}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .pass-path-track-head{background-image:url('../../../packages/assets/garden-pass-v128/runtime/track-head-ko.webp')}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .pass-path-track-head>strong{opacity:0}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>.pass-claim-all:not(.is-working){background-image:url('../../../packages/assets/garden-pass-v128/runtime/button-green-ko.webp')!important}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>.pass-premium-open{background-image:url('../../../packages/assets/garden-pass-v128/runtime/button-gold-ko.webp')!important}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions>:is(.pass-claim-all:not(.is-working),.pass-premium-open)>:is(.button-label,.icon){opacity:0}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .modal-heading h2{width:27.3cqw;height:7.9cqw;transform:translateY(.8cqw)}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-highlight{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-row>button{z-index:1}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-rewards::after{content:'';position:absolute;left:0;right:0;bottom:0;height:10.3cqw;pointer-events:none;background:url('../../../packages/assets/garden-pass-v128/runtime/foreground-veil.webp') center/100% 100% no-repeat;z-index:3}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions{background-image:url('../../../packages/assets/garden-pass-v128/runtime/footer-ground.webp');background-size:100% 100%}
+/* The selected 853px reference has a 824px frame; other popup gutters stay unchanged. */
+.modal-layer.garden-pass-modal[role=dialog]{--game-modal-gutter:1.7vw;--game-modal-width:430px}
+@media(min-height:621px){.modal-layer.garden-pass-modal[role=dialog]>.modal{top:.72vw;height:min(189.35vw,843px,calc(100dvh - var(--safe-top) - var(--safe-bottom) - 36px));max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 36px)}}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .pass-path-progress-band{background-image:url('../../../packages/assets/garden-pass-v128/runtime/progress-band-ko.webp')}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .pass-path-points-note{opacity:0}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-meter>strong{font-size:4cqw;text-shadow:0 .28cqw 0 #704315}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-meter-fill{border-radius:7cqw .65cqw .65cqw 7cqw}
+.modal-layer.garden-pass-modal[role=dialog] .pass-compact-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.16cqw;padding-inline:1.16cqw!important}
+/* The remaining-time chip uses its own exact blue frame, calendar and painted label. */
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time{left:47.6744%;top:47.3684%;width:31.6537%;height:33.9181%;display:block;gap:0;padding:0;background-image:url('../../../packages/assets/garden-pass-v128/runtime/time-chip.webp');color:#0e206e!important;font-size:3.8cqw;line-height:1;box-shadow:none;border:0;text-shadow:none;letter-spacing:0}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>.pass-time-calendar{position:absolute;left:2.9716cqw;top:1.292cqw;width:4.9096cqw;height:5.5556cqw;object-fit:contain}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>.pass-time-label{position:absolute;left:8.3979cqw;top:1.4212cqw;width:14.9871cqw;height:4.6512cqw;object-fit:fill}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>.pass-time-value{position:absolute;left:23.9cqw;top:20%;width:7cqw;height:60%;display:grid;place-items:center;color:#0e206e!important;font:400 3.8cqw/1 var(--font-game-ui);white-space:nowrap}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time[data-painted-label=false]{width:36.8%;font-size:3.1cqw}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>.pass-time-live{position:absolute;left:8.2cqw;right:1cqw;top:0;bottom:0;display:grid;place-items:center;font:400 3.1cqw/1 var(--font-game-ui);color:#0e206e!important;white-space:nowrap}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog]>.modal::before{border-image-source:url('../../../packages/assets/garden-pass-v128/runtime/frame-ko.webp')}
+html[lang=ko] .modal-layer.garden-pass-modal[role=dialog] .modal-heading h2{background:none;transform:none}
+.modal-layer.garden-pass-modal[role=dialog] .modal-heading>.icon-button>.icon{opacity:0}
+.modal-layer.garden-pass-modal[role=dialog]>.modal>.modal-heading>.icon-button{right:-.6cqw;top:1cqw;width:12cqw;height:12cqw}
+/* Measured against the approved painted marks, including their native alpha bounds. */
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-number{color:#683808}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-lock{right:3.55cqw;top:-1.2cqw;width:5.3cqw;height:6cqw}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-check{right:1.2cqw;bottom:2cqw;width:7.75cqw;height:7.9cqw}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time,.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>.pass-time-value,.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>.pass-time-live{color:#082088!important}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>.pass-time-label{width:13.6951cqw}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>.pass-time-value{left:21.7cqw;font-size:3cqw;transform:scaleY(1.3);transform-origin:center}
+.modal-layer.garden-pass-modal[role=dialog] .pass-path-hero>time>.pass-time-value{font-family:var(--font-game-number);-webkit-text-stroke:.12px #082088;transform:scaleY(1.25)}

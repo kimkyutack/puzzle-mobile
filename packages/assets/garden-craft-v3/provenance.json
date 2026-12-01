@@ -1,0 +1,27 @@
+{
+  "tool": "built-in image_gen",
+  "originalSheets": 13,
+  "runtimeSprites": 185,
+  "sourceSha256": {
+    "apple-bough.png": "57c4368bc9c2bc140cd8c2eae04a1e2122bcc306f95a83e102dc303380979088",
+    "bee-waystation.png": "4fe40508e0b40a5931be38f3c10008f72a08aff258800b93abb435c62f9ca93e",
+    "garden-musicbox.png": "e1c663cbf6649eefd840eabe6121ec250971500a5e2191eec2c4fd110671bc6b",
+    "garden-printer.png": "2e12ea0e1863df758a0f9df9f40ebe2fd5b61655afef062a7fb55509c0b714e4",
+    "gear-cluster.png": "dac3c6179f728e34a49e6b0eda9bef7ffbf9f30364cb701aacf85fea839b6710",
+    "lotus-head.png": "a520e7e8f66a5dedbdfa5587435b4d8a47f1ee6ffbf1b9683c6f1b38640bf8b7",
+    "magnet-crane.png": "3b7229039c12c2a4727fdf22373f7036bab18d96ef32a19be11f04ac558315e5",
+    "moving-parts.png": "b199ad4ce5b432d23f19fe86117fb7c708ee62e00d272db366a304cc6618a7ac",
+    "ribbon-spool.png": "c3e33f3699b7789ecde1fcfc7b5769b3251fdd61182a67384d7e2148de27c582",
+    "secondary-materials.png": "5f07cf4234ab343c87df96527437934df05f93386f9919229127a1f66976a9eb",
+    "snail-house.png": "9cd2833acbc4e62cf9bdf3ad0411be9e2d8173f83fd093670ef8f87c76e38e7e",
+    "snail-leaf.png": "bfff698c9dde75ec9334a28b57f251809033e785afb64f034b17bf888f15578e",
+    "wind-tunnel.png": "4e31c7e4a2d43bb42693162fba1ef1d96073b8c22249f34614e6bc00ae36b9c6"
+  },
+  "prompts": [
+    "generation.json",
+    "support-generation.json",
+    "moving-parts-prompt.json"
+  ],
+  "build": "tools/asset-pipeline/craft-build.mjs",
+  "note": "New source artwork and material fragments. Runtime extraction uses real transparent gutters and preserves the three states of each prop."
+}

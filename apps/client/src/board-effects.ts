@@ -1,3 +1,4 @@
+import {isFoundryObstacle} from '../../../packages/contracts/src/garden-foundry';
 import {CIRCUIT_BEATS} from '../../../packages/contracts/src/garden-circuit';
 import {FRONTIER_BEATS} from '../../../packages/contracts/src/garden-frontier';
 import {ASSAULT_BEATS} from '../../../packages/contracts/src/garden-assault';
@@ -134,7 +135,7 @@ export function createBoardEffects(app:Application,layer:Container,layout:BoardE
    }
    const origin=layout.position(contact),cell=layout.cellSize();
    debris.burst(kind,origin,cell,epoch+delay,epoch+timing.settleAt,broken,contact+eventIndex);
-   if(!isMatchImpact(event,timing)&&flashes++<15){
+   if(!isFoundryObstacle(kind)&&!isMatchImpact(event,timing)&&flashes++<15){
     contactFlash(origin,delay,broken?1.75:1.05);
     if(broken){
      ring(origin,cell*1.52,delay,255);

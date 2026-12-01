@@ -9,6 +9,7 @@ import androidx.activity.EdgeToEdge;
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(GardenReviewPlugin.class);
         super.onCreate(savedInstanceState);
         // SystemBars + viewport-fit=contain reserve native space around the WebView.
         EdgeToEdge.enable(this);

@@ -1,6 +1,6 @@
 import { APPLE_ROOT_PEMS } from './apple-roots';
 import type { SignedDataVerifier } from '@apple/app-store-server-library';
-import { importPKCS8, SignJWT } from 'jose';
+import { decodeJwt, importPKCS8, SignJWT } from 'jose';
 import { ProviderError, providerJSON, required, sha256, type ProviderConfig } from './common';
 import { verifyGooglePushAuthorization } from './identity';
 export interface PurchaseInput {provider:'google'|'apple';productId:string;token:string;userId:string;purchaseIntentId:string;consumable?:boolean}
@@ -27,9 +27,20 @@ function googleServiceAccount(config:ProviderConfig) {
     throw new ProviderError('PROVIDER_NOT_CONFIGURED','Google 서비스 계정 설정을 확인해 주세요.',503);
   return {email:required(account.client_email,'Google client_email'),privateKey:required(account.private_key,'Google private_key')};
 }
-function googleEnvironment(config:ProviderConfig):'Sandbox'|'Production' {
-  const value=required(config.GOOGLE_IAP_ENVIRONMENT,'GOOGLE_IAP_ENVIRONMENT');
-  if(value!=='Sandbox'&&value!=='Production')throw new ProviderError('PROVIDER_NOT_CONFIGURED','Google environment는 Sandbox 또는 Production이어야 합니다.',503);
+type StoreEnvironment='Sandbox'|'Production';
+type PurchaseEnvironmentPolicy=StoreEnvironment|'Auto';
+function environmentPolicy(value:string|undefined,name:string):PurchaseEnvironmentPolicy {
+  const policy=required(value,name);
+  if(policy!=='Sandbox'&&policy!=='Production'&&policy!=='Auto')throw new ProviderError('PROVIDER_NOT_CONFIGURED',`${name}은 Sandbox, Production 또는 Auto여야 합니다.`,503);
+  return policy;
+}
+function googleEnvironment(config:ProviderConfig):PurchaseEnvironmentPolicy {
+  return environmentPolicy(config.GOOGLE_IAP_ENVIRONMENT,'GOOGLE_IAP_ENVIRONMENT');
+}
+function googlePurchaseEnvironment(data:GooglePurchase,policy:PurchaseEnvironmentPolicy):StoreEnvironment {
+  // Google, not a client request field, supplies testPurchaseContext.
+  const value=data.testPurchaseContext?'Sandbox':'Production';
+  if(policy!=='Auto'&&value!==policy)throw new ProviderError('PURCHASE_ENVIRONMENT_MISMATCH','구매 환경이 현재 서버와 일치하지 않습니다.',403);
   return value;
 }
 async function googleAccessToken(config:ProviderConfig) {
@@ -44,9 +55,8 @@ async function googleAccessToken(config:ProviderConfig) {
   }));
   return required(result.access_token,'Google access token');
 }
-export async function verifyGooglePurchaseResponse(input:PurchaseInput,data:GooglePurchase,expectedEnvironment:'Sandbox'|'Production'='Production'):Promise<VerifiedPurchase> {
-  const environment=data.testPurchaseContext?'Sandbox':'Production';
-  if(environment!==expectedEnvironment)throw new ProviderError('PURCHASE_ENVIRONMENT_MISMATCH','구매 환경이 현재 서버와 일치하지 않습니다.',403);
+export async function verifyGooglePurchaseResponse(input:PurchaseInput,data:GooglePurchase,expectedEnvironment:PurchaseEnvironmentPolicy='Production'):Promise<VerifiedPurchase> {
+  const environment=googlePurchaseEnvironment(data,expectedEnvironment);
   const line=data.productLineItem?.[0];
   if (data.productLineItem?.length!==1 || line?.productId!==input.productId || line.productOfferDetails?.quantity!==1)
     throw new ProviderError('PURCHASE_PRODUCT_MISMATCH','상품 또는 구매 수량이 올바르지 않습니다.');
@@ -62,10 +72,30 @@ export async function verifyGooglePurchaseResponse(input:PurchaseInput,data:Goog
     acknowledgement:{token:input.token,consumable:input.consumable??true,alreadyFinished:line.productOfferDetails?.consumptionState==='CONSUMPTION_STATE_CONSUMED'},
   };
 }
-function appleEnvironment(config:ProviderConfig):'Sandbox'|'Production' {
-  const value=required(config.APPLE_IAP_ENVIRONMENT,'APPLE_IAP_ENVIRONMENT');
-  if(value!=='Sandbox' && value!=='Production') throw new ProviderError('PROVIDER_NOT_CONFIGURED','Apple environment는 Sandbox 또는 Production이어야 합니다.',503);
-  return value;
+function appleEnvironment(config:ProviderConfig):PurchaseEnvironmentPolicy {
+  return environmentPolicy(config.APPLE_IAP_ENVIRONMENT,'APPLE_IAP_ENVIRONMENT');
+}
+function appleSignedEnvironment(signedPayload:string,config:ProviderConfig,notification=false):StoreEnvironment {
+  const policy=appleEnvironment(config);
+  if(policy!=='Auto')return policy;
+  // Untrusted routing hint only. SignedDataVerifier MUST verify the signature,
+  // certificate chain, bundle and selected environment before any use or grant.
+  // Never route to Xcode/LocalTesting, whose SDK verification has different rules.
+  let hint:unknown;
+  try{
+    const payload=decodeJwt(signedPayload);
+    if(!notification)hint=payload.environment;
+    else{
+      const data=payload.data??payload.summary??payload.appData;
+      if(data&&typeof data==='object'&&!Array.isArray(data))hint=(data as Record<string,unknown>).environment;
+      else if(payload.externalPurchaseToken&&typeof payload.externalPurchaseToken==='object'){
+        const id=(payload.externalPurchaseToken as Record<string,unknown>).externalPurchaseId;
+        if(typeof id==='string'&&id.length)hint=id.startsWith('SANDBOX')?'Sandbox':'Production';
+      }
+    }
+  }catch{/* Malformed hints cannot select a verifier or bypass signature checks. */}
+  if(hint!=='Sandbox'&&hint!=='Production')throw new ProviderError('PURCHASE_ENVIRONMENT_MISMATCH','스토어 구매 환경을 확인할 수 없습니다.',403);
+  return hint;
 }
 function appleAppId(config:ProviderConfig,environment:'Sandbox'|'Production'):number|undefined {
   const appId=config.APPLE_APP_ID?Number(config.APPLE_APP_ID):undefined;
@@ -83,7 +113,8 @@ export async function assertPurchaseProviderReady(platform:string|null,config:Pr
   if(platform!=='ios'&&platform!=='android')throw new ProviderError('PURCHASE_UNAVAILABLE',unavailable,403);
   try {
     if(platform==='ios'){
-      appleAppId(config,appleEnvironment(config));
+      const policy=appleEnvironment(config);
+      appleAppId(config,policy==='Auto'?'Production':policy);
       appleRoots(config);
       required(config.APPLE_BUNDLE_ID,'APPLE_BUNDLE_ID');
       required(config.APPLE_IAP_ISSUER_ID,'APPLE_IAP_ISSUER_ID');
@@ -98,8 +129,7 @@ export async function assertPurchaseProviderReady(platform:string|null,config:Pr
     throw new ProviderError('PURCHASE_UNAVAILABLE',unavailable,503);
   }
 }
-async function appleVerifier(config:ProviderConfig):Promise<SignedDataVerifier> {
-  const environment=appleEnvironment(config);
+async function appleVerifier(config:ProviderConfig,environment:StoreEnvironment):Promise<SignedDataVerifier> {
   const pems=appleRoots(config);
   const appId=appleAppId(config,environment);
   // Apple's transitive crypto library initializes randomness: load it inside a Worker request, never at isolate startup.
@@ -122,12 +152,15 @@ export async function verifyPurchase(input:PurchaseInput,config:ProviderConfig):
     const data=await providerJSON<GooglePurchase>(await fetch(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/productsv2/tokens/${encodeURIComponent(input.token)}`,{headers:{authorization:`Bearer ${token}`},signal:AbortSignal.timeout(8_000)}));
     return verifyGooglePurchaseResponse(input,data,environment);
   }
-  const verifier=await appleVerifier(config);
+  const environment=appleSignedEnvironment(input.token,config);
+  const verifier=await appleVerifier(config,environment);
   const submitted=await verifier.verifyAndDecodeTransaction(input.token);
+  if(submitted.environment!==environment)throw new ProviderError('PURCHASE_ENVIRONMENT_MISMATCH','구매 환경이 현재 서버와 일치하지 않습니다.',403);
   if(!submitted.transactionId) throw new ProviderError('INVALID_PURCHASE','Apple 거래 번호가 없습니다.');
-  const host=appleEnvironment(config)==='Sandbox'?'api.storekit-sandbox.apple.com':'api.storekit.apple.com';
+  const host=environment==='Sandbox'?'api.storekit-sandbox.apple.com':'api.storekit.apple.com';
   const current=await providerJSON<{signedTransactionInfo?:string}>(await fetch(`https://${host}/inApps/v1/transactions/${encodeURIComponent(submitted.transactionId)}`,{headers:{authorization:`Bearer ${await appleAuthorization(config)}`},signal:AbortSignal.timeout(8_000)}));
   const transaction=await verifier.verifyAndDecodeTransaction(required(current.signedTransactionInfo,'Apple signedTransactionInfo'));
+  if(transaction.environment!==environment)throw new ProviderError('PURCHASE_ENVIRONMENT_MISMATCH','구매 환경이 현재 서버와 일치하지 않습니다.',403);
   if(transaction.productId!==input.productId||transaction.transactionId!==submitted.transactionId||transaction.appAccountToken?.toLowerCase()!==input.purchaseIntentId.toLowerCase()||transaction.quantity!==1) throw new ProviderError('PURCHASE_ACCOUNT_MISMATCH','Apple 상품 또는 계정이 일치하지 않습니다.',403);
   return {provider:'apple',transactionId:transaction.transactionId,productId:input.productId,environment:String(transaction.environment),userId:input.userId,purchaseIntentId:input.purchaseIntentId,state:transaction.revocationDate?'cancelled':'purchased',purchasedAt:checkedPurchaseTime(transaction.purchaseDate,true),refundedAt:transaction.revocationDate,priceMilliunits:transaction.price,currency:transaction.currency,acknowledgement:{token:transaction.transactionId,consumable:input.consumable??true,alreadyFinished:false}};
 }
@@ -148,9 +181,11 @@ export async function finishPurchase(purchase:VerifiedPurchase,config:ProviderCo
   }
 }
 export async function verifyAppleNotification(signedPayload:string,config:ProviderConfig) {
-  const verifier=await appleVerifier(config);
+  const environment=appleSignedEnvironment(signedPayload,config,true);
+  const verifier=await appleVerifier(config,environment);
   const notification=await verifier.verifyAndDecodeNotification(signedPayload);
   const transaction=notification.data?.signedTransactionInfo?await verifier.verifyAndDecodeTransaction(notification.data.signedTransactionInfo):undefined;
+  if(transaction&&transaction.environment!==environment)throw new ProviderError('PURCHASE_ENVIRONMENT_MISMATCH','알림과 거래의 구매 환경이 다릅니다.',403);
   if(!notification.notificationUUID) throw new ProviderError('INVALID_NOTIFICATION','알림 식별자가 없습니다.');
   return {signedTransactionInfo:notification.data?.signedTransactionInfo,eventId:notification.notificationUUID,type:notification.notificationType,transactionId:transaction?.transactionId,userId:transaction?.appAccountToken,productId:transaction?.productId,environment:transaction?.environment,revoked:!!transaction?.revocationDate,refundedAt:transaction?.revocationDate};
 }
@@ -167,7 +202,6 @@ export async function lookupGooglePurchaseBinding(purchaseToken:string,config:Pr
   if(!purchaseToken||purchaseToken.length>32_768)throw new ProviderError('INVALID_PURCHASE','구매 토큰이 올바르지 않습니다.');
   const packageName=required(config.GOOGLE_PACKAGE_NAME,'GOOGLE_PACKAGE_NAME');
   const data=await providerJSON<GooglePurchase>(await fetch(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/productsv2/tokens/${encodeURIComponent(purchaseToken)}`,{headers:{authorization:`Bearer ${await googleAccessToken(config)}`},signal:AbortSignal.timeout(8_000)}));
-  const expected=googleEnvironment(config);
-  if((data.testPurchaseContext?'Sandbox':'Production')!==expected)throw new ProviderError('PURCHASE_ENVIRONMENT_MISMATCH','구매 환경이 다릅니다.',403);
+  googlePurchaseEnvironment(data,googleEnvironment(config));
   return required(data.obfuscatedExternalAccountId,'Google purchase account binding');
 }

@@ -1,10 +1,14 @@
+import {LANDMARK_OBSTACLES} from './garden-landmarks';
+import {CRAFT_OBSTACLES} from './garden-craft';
+import {WATERWORKS_OBSTACLES} from './garden-waterworks';
 import {GARDEN_SIEGE_OBSTACLES} from './garden-siege';
+import {FOUNDRY_OBSTACLES} from './garden-foundry';
 import {VARIED_OBSTACLES} from './varied-obstacles';
 const gardenObstacles=['starlight-lantern','wind-pod','windmill'] as const;
 export const GARDEN_OPENERS=['greenhouse-sluice','vine-knot','rotating-shelf'] as const;
 export type GardenOpenerKind=typeof GARDEN_OPENERS[number];
 export interface PlanterCover {source:string;kind:GardenOpenerKind}
-export const BREAKABLE_OBSTACLES=[...GARDEN_SIEGE_OBSTACLES,...VARIED_OBSTACLES,'urn','statue','supply-crate','crystal','flower-seal',...gardenObstacles,...GARDEN_OPENERS,'garden-planter',...GARDEN_PUZZLE_OBSTACLES] as const;
+export const BREAKABLE_OBSTACLES=[...LANDMARK_OBSTACLES,...CRAFT_OBSTACLES,...WATERWORKS_OBSTACLES,...FOUNDRY_OBSTACLES,...GARDEN_SIEGE_OBSTACLES,...VARIED_OBSTACLES,'urn','statue','supply-crate','crystal','flower-seal',...gardenObstacles,...GARDEN_OPENERS,'garden-planter',...GARDEN_PUZZLE_OBSTACLES] as const;
 export type BreakableObstacleKind=typeof BREAKABLE_OBSTACLES[number];
 export type CrateContents={kind:'urn'|'crystal'|'star-core'|'ceramic-pot';hp:number;innerCrateHp?:number};
 

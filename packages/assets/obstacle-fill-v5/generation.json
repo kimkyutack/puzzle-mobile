@@ -1,0 +1,102 @@
+{
+  "tool": "built-in image_gen",
+  "sprites": [
+    {
+      "kind": "bell-tower",
+      "secondary": "bell-brace",
+      "prompt": "Use case: stylized-concept. Production raster sprite atlas for an existing bright chunky sculpted mobile match-3 garden game. Broad soft painted highlights, simplified thick toy materials, saturated cobalt teal brass and warm wood. Genuine completely transparent alpha backdrop with EMPTY transparent gutters, no cloudy white or gray backdrop patches. EXACT 3 columns x 4 rows =12 isolated cells. Row1 THREE full main-object damage states, row2 THREE secondary-object damage states, row3 left ONE projectile, row3 middle/right and row4 left/middle FOUR distinct matching broken fragments, row4 right matching dust puff. SAME scale camera and baseline for the three states. No text digits UI badges square decorative frames arrows or motion lines. Crucial: game obstacles MUST FILL THEIR PHYSICAL TILE FOOTPRINT, broad dense solid mass, NO slender props, NO airy open scaffolding, NO visible large empty spaces. Each main state must remain equally large and dense until final collection. Functional construction only, never add a backing card to cheat coverage. Subject: A dense TWO-TILES-WIDE by THREE-TILES-HIGH vertical garden chime stack. THREE huge broad golden cast-bronze bells snugly stacked, each fat bell occupying one entire horizontal row, touching thick cobalt structural joints with almost no gaps. The silhouette is a substantial near-rectangular mass made of the bells themselves and their chunky joints, NOT an A-frame tower, not thin legs, no open window. Row1 states: all three wide bells intact; top bell cracked into large retained golden shell pieces still visibly filling its row while lower two remain; top two bells now large retained fractured shell pieces packed in their rows, bottom bell intact. Same full 2:3 physical occupied rectangle in ALL states. Do not shrink the object as bells are cleared; retained broken material is still part of the structure until final collection. Row2 ONE solid cubical cobalt-painted wooden anchor block with a broad brass locking bolt, filling a square tile: intact, cracked, heavily cracked. Not a thin crossbar. Projectile one huge broad golden bell shell. Four fragments: large golden rim, fractured gold wall, thick cobalt wood chunk, chunky brass joint. Dust small gold and wood powder.",
+      "prefix": "landmark",
+      "source": "source/bell-tower.png"
+    },
+    {
+      "kind": "garden-lift",
+      "secondary": "lift-pad",
+      "prompt": "Create a production sprite sheet on TRUE TRANSPARENT BACKGROUND. 3 columns,4 rows, equal cells, large clear gutters. Bright smooth glossy simplified sculpted mobile match-3 game art, NOT painterly realism. Row1: three damage states of a chunky square teal garden lifting machine, broad brass pulley drums across upper half, solid stone counterweights and thick timber deck filling lower half. No empty scaffolding. All3 equally large dense square silhouette. Row2: three damage states of solid cubical wooden landing clamp blocks with brass latch. Row3 left: isolated brass lifting pulley projectile. Row3 middle/right and row4 left/middle: four separate large wood/teal/brass/stone debris pieces. Row4 right: small dust puff. Exact12 isolated sprites. Absolutely NO backdrop, NO gradient, NO haze, NO surface, NO shadow outside the isolated object, NO text, NO decorative framing.",
+      "prefix": "landmark",
+      "source": "source/garden-lift.png"
+    },
+    {
+      "kind": "magnet-crane",
+      "secondary": "crane-block",
+      "prefix": "craft",
+      "subject": "Main a stout square magnetic garden hoist. Large teal winch motor and thick timber counterweight body fill the entire lower two thirds, broad brass overhead magnetic lifting drum fills the upper third. The machine fills a2x2tile square, NO long thin boom, NO empty crane arm space, NO skinny legs. Secondary a solid square steel magnetic block with brass rivets, cracked states. Projectile thick brass lifting magnet. Debris teal metal, wood chunk, brass magnet corner, steel chunk.",
+      "source": "source/magnet-crane.png",
+      "prompt": "Transparent sprite sheet of a chunky toy garden hoist, 12 isolated objects on transparent alpha background. NO gradient, NO background color, empty gaps. Simple glossy mobile puzzle style. Threecolumns fourrows. Row1: three equally sized damage states of broad square teal/brass/wood magnetic hoist. Compact solid motor winch body filling square, no thin crane boom. Row2: three damage states of square iron magnetic blocks. Row3: brass round magnet projectile, teal metal fragment, wood fragment. Row4: brass fragment, stone fragment, small dust puff. All isolated. No text."
+    },
+    {
+      "kind": "wind-tunnel",
+      "secondary": "wind-parcel",
+      "prefix": "craft",
+      "subject": "Main a dense tall1tilewide2tileshigh garden blower. Upper half round brass fan seated in a substantial teal housing touching edges; LOWER HALF is a SOLID opaque cubical teal motor compressor with stout brass grille. Not a fan on a thin stand. Three damage states retain fullbody. Secondary one thick square wooden pressure crate3damage states. Projectile rounded brass fanblade. Debris brassblade, tealhousing, motorchunk, woodenplank.",
+      "source": "source/wind-tunnel.png",
+      "prompt": "Production mobile match-3 sprite atlas, transparent alpha background, EMPTY clear gutters. Bright smooth chunky toy-game shading, saturated teal/brass/wood, simple broad readable forms. Exact 3columns x4rows,12 isolated equal cells. Row1 three main damage states; row2 three secondary damage states; row3left projectile; row3middle/right and row4left/middle four matching material fragments; row4right dust. Same physical size in allstates. Dense full occupied silhouette, no tiny object in a large canvas. NO background, no gradient, no text, no decorative backing frame. Main a dense tall1tilewide2tileshigh garden blower. Upper half round brass fan seated in a substantial teal housing touching edges; LOWER HALF is a SOLID opaque cubical teal motor compressor with stout brass grille. Not a fan on a thin stand. Three damage states retain fullbody. Secondary one thick square wooden pressure crate3damage states. Projectile rounded brass fanblade. Debris brassblade, tealhousing, motorchunk, woodenplank."
+    }
+  ],
+  "components": [
+    {
+      "source": "source/fan-housing.png",
+      "prompt": "One isolated tall teal-and-gold toy fan housing WITHOUT fan blades, transparent background. Smooth bright mobile match3 game art. Big round golden rim with flat dark teal empty circular recess occupies upper half. Lower half is a SOLID thick square motor box with golden grille, samewidth as circle. Dense silhouette fills1:2 rectangle. No stand, no thinlegs, no empty lowerbody, no backdrop, no glow haze, no text. No fan blades inside the circle."
+    },
+    {
+      "source": "source/machine-components.png",
+      "prompt": "Production sprite sheet with genuine TRANSPARENT alpha backdrop and clear empty gutters. 3 columns x 2 rows,6 isolated objects. Bright simplified smooth glossy mobile puzzle game teal and gold toy machinery. Toprow: 1) tall dense fan HOUSING ONLY, round golden rim with EMPTY dark teal circular recess, NO blades; lower half a SOLID cubical motor compressor filling entire width. Upper circle and lower cube samewidth, full1:2silhouette. 2) detached fourblade gold fan rotor viewed straighton. 3) thick opaque teal engine chassis, width3height1, with3 brass socket bolts along upper edge and chunky woodbase. Bottomrow three separate broken pieces: teal metal corner, brass piece, woodchunk. No backgroundcolor, no backdrop, no surface, no text.",
+      "status": "unused-background-residue"
+    }
+  ],
+  "support": [
+    {
+      "file": "solid-support",
+      "kinds": [
+        "turtle-basin",
+        "river-cap",
+        "tool-model"
+      ],
+      "prefixes": [
+        "landmark",
+        "landmark",
+        "landmark"
+      ],
+      "prompt": "Production sprite atlas, transparent backdrop, 3rows x6columns,18 isolated objects with clear empty gutters. Bright smooth chunky mobile match3garden art, simple saturated materials. Every row has3damage states in first3columns and3matching broken material fragments in last3columns. States same size, remain dense until destruction. Row1 a thick pale turquoise STONE CUBIC WATER BASIN, outerwalls full square height with small round wateropening only at top. Row2 a solid SQUARE pale stone riverlock plug with broad golden latch; not a thin U-shaped strip. Row3 a dense square wooden gardening-tool bundle: large fat spadehead and broad trowel tightly bundled with thick woodback and greenwrap; fulltile mass, no thin isolated shovel. Damage cracks only, do not reduce silhouette. Functional object only, no decorative frame. Genuine transparent alpha, no backgroundcolor, no gradients, no ground, no text."
+    },
+    {
+      "file": "dense-cargo",
+      "kinds": [
+        "starlight-airship",
+        "sky-basket",
+        "paper-boat"
+      ],
+      "prefixes": [
+        "landmark",
+        "foundry",
+        "waterworks"
+      ],
+      "prompt": "Production mobile match3garden sprite atlas on transparent background, 3rows x6columns,18 isolated objects. Clear empty gutters. Bright smooth glossy chunky simplified gameart. First3columns eachrow three damage states, last3columns3matching broken fragments. States same large fullbody silhouette. Row1: broad3wide2high garden delivery airship, huge low oval turquoise balloon touching a stout gold-and-wood cargohull directly beneath, NO thin suspension ropes, no dangling tinybaskets, no emptygap between balloon andhull. Row2 tall1wide2high skybasket: round blueballoon directly touching tall stout golden cargo basket full of acorns, NO longropes or empty gap, mass fillsentire tallrectangle. Row3: fullsquare bulky ivory origami ferry loaded high with acorns, tall foldedpaper sidewalls, not shallow thin boat. Show cracks and scuffs states but maintainfullbody. Matching debris woodmetal,bluefabric,foldedpaper respectively. NO decorative framing, no text, NO backgroundcolor or gradients, true transparent alpha."
+    },
+    {
+      "file": "season-covers",
+      "kinds": [
+        "season-ice",
+        "season-leaf",
+        "season-fruit",
+        "season-autumn"
+      ],
+      "prefixes": [
+        "landmark",
+        "landmark",
+        "landmark",
+        "landmark"
+      ],
+      "prompt": "A production sprite atlas of4rows x6columns,24 isolated sprites, genuine transparent alpha background with clear empty gutters. Bright smooth glossy simple mobile match3garden style. Everyrow first3columns fullsquare seasonal glass-cover damage states intact cracked heavilycracked; last3columns3matching shards. Allcovers full square physicalsilhouette with rounded bevels, NO missing corner, NO quartercircle, NO separate decorative frame. Embedded simple raised seasonal motif: row1 lightblue ice cover snowflake; row2 emerald green cover leaf; row3 ruby redcover apple; row4 amberorangecover mapleleaf. Keep glass center translucent but visibly tinted across the entire squaretile, no solidbackplate. Shards glassmatchingcolor. No text, no backdrop, no gradients outside objects."
+    }
+  ],
+  "cleanup": [
+    {
+      "file": "source/solid-support.png",
+      "prompt": "Clean the transparency of this production sprite sheet. Remove ALL stray white, gray, black or colored background patches and cloudy pixels around each isolated object, including between the objects. Keep exact18object layout3rows6columns and all objects unchanged. Crisp antialiased silhouettes on truly empty transparent alpha backdrop, no white fringe or checkerboard. Preserve the water inside the basin and cracks of objects. Remove only accidental pixels outside silhouettes."
+    },
+    {
+      "file": "source/dense-cargo.png",
+      "prompt": "Clean transparency only. Remove ALL stray white gray black or colored background patches around the18isolated sprites. Keep exact3rows6columns arrangement and every object unchanged, including paperboats and acorncargo. Crisp natural antialiased edges on fullyempty transparent alpha backdrop. No white fringe, no checkerboard, no cloudy leftovers between sprites. Do not alter cracks or paint highlights INSIDE the objects."
+    }
+  ]
+}

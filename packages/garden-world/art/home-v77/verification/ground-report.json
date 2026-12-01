@@ -1,0 +1,18 @@
+{
+  "width": 256,
+  "height": 128,
+  "hasAlpha": true,
+  "originalAlphaMismatches": 0,
+  "sourceBounds": {
+    "left": 101,
+    "top": 12,
+    "width": 1572,
+    "height": 863
+  },
+  "sourceMeanRgb": [
+    143,
+    175,
+    72
+  ],
+  "packing": "Trim source alpha bounds, pack to original diamond canvas; retain original alpha exactly. Generated artwork RGB only, no recoloring."
+}

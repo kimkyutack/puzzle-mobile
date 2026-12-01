@@ -1,10 +1,18 @@
+import {isLandmarkObstacle,landmarkArt,landmarkDebrisFamily} from '../../../packages/contracts/src/garden-landmarks';
+import {craftArt,isCraftObstacle,craftDebrisFamily} from '../../../packages/contracts/src/garden-craft';
+import {waterworksArt,isWaterworksObstacle,waterworksDebrisFamily} from '../../../packages/contracts/src/garden-waterworks';
 import type {Obstacle} from '@garden/contracts';
+import {foundryArt,isFoundryObstacle} from '../../../packages/contracts/src/garden-foundry';
 import {BREAKABLE_OBSTACLES} from '../../../packages/contracts/src/breakable-obstacles';
 
-export const OBSTACLE_IMAGE_KINDS=['crate','vine','pot','moss','cabinet','pipe','bud','carousel','curtain',...BREAKABLE_OBSTACLES] as const;
+export const OBSTACLE_IMAGE_KINDS=['crate','vine','pot','moss','cabinet','pipe','bud','carousel','curtain',...BREAKABLE_OBSTACLES.filter(k=>!isLandmarkObstacle(k)&&!isWaterworksObstacle(k)&&!isCraftObstacle(k))] as const;
 const kinds=new Set<string>(OBSTACLE_IMAGE_KINDS);
 export const OBSTACLE_FRAGMENT_KINDS=[...OBSTACLE_IMAGE_KINDS,'frost','garden-gate','rack-frame'] as const;
 export function mobileObstacleArt(o:Pick<Obstacle,'kind'|'hp'|'maxHp'>&Partial<Obstacle>,covered=false):string|undefined{
+ if(isLandmarkObstacle(o.kind))return landmarkArt(o);
+ if(isCraftObstacle(o.kind))return craftArt(o);
+ if(isWaterworksObstacle(o.kind))return waterworksArt(o);
+ if(isFoundryObstacle(o.kind))return foundryArt(o);
  if(!kinds.has(o.kind))return;
  let family:string=o.cover?.kind??o.kind;
  const stage=o.hp===o.maxHp?0:o.hp<=Math.ceil(o.maxHp/3)?2:1;
@@ -16,6 +24,10 @@ export function mobileObstacleArt(o:Pick<Obstacle,'kind'|'hp'|'maxHp'>&Partial<O
  return `mobile-${family}-${stage}`;
 }
 export function mobileObstacleFragments(kind:string):readonly string[]|undefined{
+ if(isLandmarkObstacle(kind))return [0,1,2,3].map(i=>`landmark-${landmarkDebrisFamily(kind)}-debris-${i}`);
+ if(isCraftObstacle(kind))return [0,1,2,3].map(i=>`craft-${craftDebrisFamily(kind)}-debris-${i}`);
+ if(isWaterworksObstacle(kind))return [0,1,2,3].map(i=>`waterworks-${waterworksDebrisFamily(kind)}-debris-${i}`);
+ if(isFoundryObstacle(kind))return [0,1,2,3].map(i=>`foundry-${kind}-debris-${i}`);
  if(!kinds.has(kind)&&kind!=='frost'&&kind!=='garden-gate'&&kind!=='rack-frame')return;
  return [0,1,2].map(i=>`mobile-${kind}-debris-${i}`);
 }

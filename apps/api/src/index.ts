@@ -1,5 +1,6 @@
 import {finishGoldGarden,goldGardenStatus} from './gold-garden';
 import * as gardenInvite from './garden-invite';
+import * as gardenInviteFriends from './garden-invite-friends';
 import {adminApi,serveAdmin} from './admin';
 import {serveOfficialSite} from './official-site';
 import {serveStudioSite} from './studio-site';
@@ -68,6 +69,7 @@ async function socket(request:Request,env:ApiEnv,url:URL){
   guardAgeAccess(env,await accountAge(env,ticket.user_id),'/guild/socket',request.method,{},requireAgeAccessForRequest(env,request));
   await env.DB.batch([assertSQL(env.DB,'SELECT consumed=0 AND expires_at>? FROM socket_tickets WHERE token_hash=?',Date.now(),hash),sql(env.DB,'UPDATE socket_tickets SET consumed=1 WHERE token_hash=?',hash),sql(env.DB,'DELETE FROM tx_assertions')]);
   const headers=new Headers(request.headers);headers.set('x-garden-user',ticket.user_id);headers.set('x-garden-guild',ticket.guild_id);
+  if(url.searchParams.get('protocol')==='2')headers.set('x-garden-protocol','2');
   return env.GUILD_ROOMS.getByName(ticket.guild_id).fetch(new Request('https://guild.internal/',{headers}));
 }
 async function route(request:Request,env:ApiEnv,ctx:ExecutionContext,backgroundEnv=env){
@@ -183,6 +185,16 @@ async function route(request:Request,env:ApiEnv,ctx:ExecutionContext,backgroundE
   }
   else if(/^\/garden\/visits\/[^/]+$/.test(path)&&method==='GET')data=await gardenWorld.visitGarden(env,userId,path.split('/')[3]!);
   else if(path==='/garden/invite'&&method==='GET')data=await gardenInvite.gardenInvite(env,userId);
+  else if(path==='/garden/invite/friends'&&method==='GET'){
+    ensure(operationsSettings.features.friends!==false,'FEATURE_DISABLED','친구 기능이 잠시 쉬고 있어요.',403);
+    data=await gardenInviteFriends.gardenInviteFriends(env,userId);
+  }
+  else if(path==='/garden/invite/friends/share'&&method==='POST'){
+    ensure(operationsSettings.features.friends!==false,'FEATURE_DISABLED','친구 기능이 잠시 쉬고 있어요.',403);
+    data=await gardenInviteFriends.shareGardenWithFriends(env,userId,body);
+  }
+  else if(path==='/garden/invite/inbox'&&method==='GET')data=await gardenInviteFriends.gardenInviteInbox(env,userId);
+  else if(/^\/garden\/invite\/inbox\/[^/]+\/read$/.test(path)&&method==='POST')data=await gardenInviteFriends.readGardenInvitation(env,userId,path.split('/')[4]!);
   else if(path==='/garden/invite/prepare'&&method==='POST')data=await gardenInvite.prepareGardenInvite(env,userId,body);
   else if(path==='/garden/invite/share'&&method==='POST'){
     ensure(operationsSettings.features.guild!==false,'FEATURE_DISABLED','길드 기능이 잠시 쉬고 있어요.',403);

@@ -14,8 +14,8 @@ import waterJointDry from '../../../packages/assets/event-design-v62/water-joint
 import waterJointWet from '../../../packages/assets/event-design-v62/water-joint-wet.webp';
 import waterTile from '../../../packages/assets/event-design-v62/water-tile.webp';
 import closeButton from '../../../packages/assets/event-design-v62/close-button.webp';
-// The background tray is empty; the claim button and aligned slot/divider are live UI.
-import attendanceCalendar from '../../../packages/assets/event-design-v62/attendance-calendar-v111.webp';
+// The summary backplate is removed; only the live centered claim button remains.
+import attendanceCalendar from '../../../packages/assets/event-design-v62/attendance-calendar-v132.webp';
 import attendanceCheck from '../../../packages/assets/event-design-v62/attendance-check-v63.webp';
 import flowerlightScene from '../../../packages/assets/event-design-v62/flowerlight-scene-v74.webp';
 import toolsScene from '../../../packages/assets/event-design-v62/tools-scene-v70.webp';

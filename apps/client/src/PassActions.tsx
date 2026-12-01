@@ -51,10 +51,10 @@ export default function PassActions({player,seasonId,seasonEndsAt,pass,working,o
  return <>
   <div className="pass-compact-actions" data-owned={owned}>
    {claims.state==='available'
-    ?<Button attention={claims.available.length} className="pass-claim-all" icon="chest" tone="green" disabled={working} onClick={onClaimAll}>{working?tr('확인 중…'):tr('모두 받기')}</Button>
+    ?<Button className={"pass-claim-all"+(working?" is-working":"")} icon="home-v76-gift" tone="green" rasterFrame={false} disabled={working} onClick={onClaimAll}>{working?tr('확인 중…'):tr('모두 받기')}</Button>
     :<p className="pass-claim-state" role="status">{claims.state==='claimed'&&<Icon id="star" size={20}/>}<span>{claims.state==='claimed'?tr('모두 수령 완료'):tr('아직 열리지 않았어요')}</span></p>}
    {owned?<p className="pass-owned-state" role="status"><EventIcon kind="pass" size={23}/>{tr('이번 시즌 프리미엄 보상선 보유')}</p>
-    :!restricted&&<Button tone="green" className="pass-premium-open" disabled={working} onClick={()=>{setShowPremium(true);if(!product&&!loading)void loadProduct();}}>{tr('프리미엄 보기')}{price&&<small>{price}</small>}</Button>}
+    :!restricted&&<Button tone="gold" className="pass-premium-open" rasterFrame={false} disabled={working} onClick={()=>{setShowPremium(true);if(!product&&!loading)void loadProduct();}}>{tr('프리미엄 보기')}</Button>}
   </div>
   {showPremium&&<CommerceDialog className="pass-premium-dialog" title={tr("프리미엄 정원 패스")} onClose={close}>
    <section className="premium-purchase-summary" aria-label={tr('이번 시즌 추가 선물')}>

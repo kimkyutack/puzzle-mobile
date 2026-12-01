@@ -1,4 +1,3 @@
-import {refinedEventArt} from './event-refinement-art';
 import './event-refinement-v74.css';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -19,7 +18,8 @@ import {request,key,serverNow,duration,ApiFailure} from './api';
 import {Button,Icon,Modal,Poster,names} from './ui';
 import {sound} from './sound';
 import './expedition-map.css';
-interface Props {player:Player;onPlayer:(player:Player)=>void;onClose:()=>void;onPage:(page:string)=>void;embedded?:boolean;weekly?:boolean}
+import AnimalRescueScene from './AnimalRescueScene';
+interface Props {player:Player;onPlayer:(player:Player)=>void;onClose:()=>void;onPage:(page:string)=>void;embedded?:boolean;weekly?:boolean;weeklyEndsAt?:number;onInfo?:()=>void}
 interface ExpeditionReceipt {stage:number;reward:ActivityReward;friend:boolean;animal:ExpeditionAnimal}
 function ExpeditionRewards({reward,friend=false,animal='panda'}:{reward:ActivityReward;friend?:boolean;animal?:ExpeditionAnimal}){
  const friendInfo=EXPEDITION_ANIMALS[animal];
@@ -62,18 +62,11 @@ export default function AnimalExpedition(props:Props){
    {i===completed&&<ActivityRewards reward={stage.reward}/>}
   </li>)}</ol>
  </Modal>:null;
- if(props.weekly)return <div ref={menuHost} className="weekly-rescue-layout">
-  <strong className="weekly-rescue-quota">{tr('오늘 도전 {0} / {1}',{0:daily.remaining,1:daily.maximum})}</strong>
-  <div className="weekly-rescue-sign"><img src={refinedEventArt.sign} alt=""/><span>{tr(friendInfo.name)}<br/>{tr("구출!")}</span></div><span className="weekly-rescue-log">{tr("탐험 기록")}</span>
-  <img className="weekly-rescue-friend" src={WORLD_ART[friendInfo.itemId]} alt={tr(friendInfo.name)}/>
-  {[completed+1<=3?completed+1:1,completed+1>=4&&completed+1<=7?completed+1:5,completed+1>=8?Math.min(stageCount,completed+1):stageCount].map((stage,i)=><button key={i} className={'weekly-trail-step trail-step-'+i} disabled={stage!==completed+1||startDisabled} aria-label={tr('{0}단계 시작',{0:stage})} onClick={begin}><img className="weekly-trail-flag" src={refinedEventArt.flag} alt=""/>{tr('{0}단계',{0:stage})}</button>)}
-  <section className="weekly-rescue-rewards" aria-label={tr('구출 보상')}>
-   <div><strong>{nextCourse?tr('{0}단계 보상',{0:completed+1}):tr('구출 완료')}</strong>{nextCourse&&<ActivityRewards reward={nextCourse.reward}/>}</div>
-   <div><strong>{tr('완주 보상')}</strong><img src={WORLD_ART[friendInfo.itemId]} alt={tr(friendInfo.name)}/><ActivityRewards reward={ANIMAL_EXPEDITION_STAGES.at(-1)!.reward}/></div>
-  </section>
-  <Button rasterFrame={false} className="weekly-scene-cta" disabled={nextCourse?startDisabled:false} onClick={nextCourse?begin:()=>props.onPage('garden-bag')}>{nextCourse?startLabel:tr('정원에 초대하기')}</Button>
-  {error&&<p className="weekly-scene-error" role="alert">{error}</p>}
-  {received&&<p className="weekly-scene-message" role="status">{tr('{0}코스 보상을 받았어요!',{0:received.stage})}</p>}
+ if(props.weekly)return <div ref={menuHost} className="rescue-scene-host">
+  <AnimalRescueScene animal={animal} completed={completed} remaining={daily.remaining} maximum={daily.maximum} endsAt={props.weeklyEndsAt??daily.nextReset} now={now}
+   label={nextCourse?startLabel:tr('정원으로')} disabled={nextCourse?startDisabled:false} onStart={nextCourse?begin:()=>props.onPage('garden-bag')}
+   onClose={props.onClose} onInfo={props.onInfo??(()=>setShowCourses(true))} error={error} receivedStage={received?.stage}/>
+  {courses&&(roundHost.current?createPortal(courses,roundHost.current):courses)}
  </div>;
  const content=<div ref={menuHost} className="expedition-menu expedition-map-menu">
   {received&&<section className="expedition-reward-summary expedition-receipt" data-frame="card_ice_v9" data-frame-scale="0.13" role="status"><h3>{tr('{0}코스 보상을 받았어요!',{0:received.stage})}</h3><ExpeditionRewards reward={received.reward} friend={received.friend} animal={received.animal}/></section>}

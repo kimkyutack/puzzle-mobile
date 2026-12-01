@@ -1,3 +1,4 @@
+import {isFoundryObstacle} from '../packages/contracts/src/garden-foundry';
 import {describe,it,expect,vi} from 'vitest';
 import {readFileSync,existsSync} from 'node:fs';
 import sharp from 'sharp';
@@ -5,7 +6,7 @@ import {OBSTACLE_FRAGMENT_KINDS,OBSTACLE_IMAGE_KINDS,mobileObstacleArt} from '..
 import {magnetRailPath} from '../apps/client/src/magnet-rail-visual';
 import {pipeRibbon} from '../apps/client/src/pipe-ribbon';
 import type {Obstacle} from '@garden/contracts';
-vi.mock('../apps/client/src/assets',()=>({assetImage:(id:string)=>id.startsWith('mobile-')?{naturalWidth:128,naturalHeight:128}:undefined}));
+vi.mock('../apps/client/src/assets',()=>({assetImage:(id:string)=>(id.startsWith('mobile-')||id.startsWith('foundry-'))?{naturalWidth:128,naturalHeight:128}:undefined}));
 import {createObstacleDebris,type DebrisPose} from '../apps/client/src/obstacle-debris';
 
 describe('complete obstacle visual and material sets',()=>{
@@ -13,7 +14,7 @@ describe('complete obstacle visual and material sets',()=>{
   const manifest=JSON.parse(readFileSync('packages/assets/obstacle-redesign/manifest.json','utf8'));
   expect(manifest.missing).toEqual([]);expect(manifest.version).toBe('open-silhouette-2026.11.20');
   expect(manifest.diagnostics).toHaveLength(67);for(const source of manifest.diagnostics){expect(source.cornerAlpha,source.family+' backdrop haze').toBeLessThanOrEqual(8);expect(source.gutterAlpha,source.family+' gutter').toBeLessThanOrEqual(8);expect(source.clearGutter,source.family+' uncut sprite rows').toBeGreaterThanOrEqual(4);}const ids=new Set(manifest.frames.map((f:{id:string})=>f.id));
-  for(const kind of OBSTACLE_FRAGMENT_KINDS)for(let stage=0;stage<3;stage++){
+  for(const kind of OBSTACLE_FRAGMENT_KINDS.filter(k=>!isFoundryObstacle(k)))for(let stage=0;stage<3;stage++){
    expect(ids.has(`mobile-${kind}-${stage}`),kind+' body').toBe(true);
    expect(ids.has(`mobile-${kind}-debris-${stage}`),kind+' fragment').toBe(true);
   }
@@ -28,7 +29,7 @@ describe('complete obstacle visual and material sets',()=>{
  });
  it('requires a separate form and official reference decision for every obstacle instead of a blanket frame template',()=>{
   const rules=JSON.parse(readFileSync('packages/assets/obstacle-redesign/form-rules.json','utf8'));
-  expect(Object.keys(rules).sort()).toEqual([...OBSTACLE_IMAGE_KINDS].sort());
+  expect(Object.keys(rules).sort()).toEqual(OBSTACLE_IMAGE_KINDS.filter(k=>!isFoundryObstacle(k)).sort());
   for(const rule of Object.values(rules)as {form:string;extraDecorativeFrame:boolean;references:{url:string}[]}[]){expect(rule.extraDecorativeFrame).toBe(false);expect(rule.form.length).toBeGreaterThan(4);expect(rule.references.length).toBeGreaterThan(0);expect(rule.references.every(r=>r.url.startsWith('https://dreamgames.helpshift.com/'))).toBe(true);}
   expect(new Set(Object.values(rules).map((r:any)=>r.form)).size).toBeGreaterThan(10);
   expect(rules['shelf-vase'].form).toContain('shared group shelf');
@@ -46,10 +47,10 @@ describe('complete obstacle visual and material sets',()=>{
  });
  it('launches its own newly authored material on every hit and clears all particles afterwards',()=>{
   for(const kind of OBSTACLE_FRAGMENT_KINDS){const shown:DebrisPose[]=[];const fx=createObstacleDebris({bounds:()=>({x:0,y:0,width:390,height:844}),paint:p=>{shown.push(...p);},destroy:()=>{}});
-   fx.burst(kind,{x:190,y:420},40,100,300,false,4);fx.update(160);expect(shown.length,kind).toBeGreaterThan(0);expect(shown.every(p=>p.art.startsWith(`mobile-${kind}-debris-`)),kind).toBe(true);
+   fx.burst(kind,{x:190,y:420},40,100,300,false,4);fx.update(160);expect(shown.length,kind).toBeGreaterThan(0);expect(shown.every(p=>p.art.startsWith(`${isFoundryObstacle(kind)?'foundry':'mobile'}-${kind}-debris-`)),kind).toBe(true);
    fx.burst(kind,{x:190,y:420},40,200,400,true,7);fx.update(300);expect(shown.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)),kind).toBe(true);fx.update(2500);fx.destroy();
   }
-  expect(new Set(OBSTACLE_IMAGE_KINDS).size).toBe(57);
+  expect(new Set(OBSTACLE_IMAGE_KINDS.filter(k=>!isFoundryObstacle(k))).size).toBe(57);
  });
  it('wraps one continuous textured ribbon around every rail turn without separated joints',()=>{
   const at=(i:number)=>({x:i%9*40+20,y:Math.floor(i/9)*40+20});

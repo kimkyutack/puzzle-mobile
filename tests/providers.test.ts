@@ -1,4 +1,4 @@
-import {describe,it,expect,beforeAll} from 'vitest';
+import {describe,it,expect,beforeAll,vi} from 'vitest';
 import {generateKeyPairSync,sign as nodeSign} from 'node:crypto';
 import {createLocalJWKSet,exportJWK,generateKeyPair,SignJWT} from 'jose';
 import {assertPurchaseProviderReady,verifyIdentityWithKeys,verifyAdMobSignature,signedAdMobQuery,verifyGooglePurchaseResponse,sha256,verifyPurchase} from '../apps/api/src/providers';
@@ -85,6 +85,17 @@ describe('purchase authority',()=>{
     await expect(verifyGooglePurchaseResponse(input,data)).rejects.toThrow();
   });
   it('fails closed without credentials instead of trusting a client token',async()=>{await expect(verifyPurchase(input,{})).rejects.toThrow('GOOGLE_PACKAGE_NAME');});
+  it('rejects client-signed Apple receipts in Auto mode using the real Apple certificate verifier',async()=>{
+    const keys=await generateKeyPair('ES256');
+    const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);
+    try{
+      for(const environment of ['Sandbox','Production']){
+        const token=await new SignJWT({environment,bundleId:'com.cloudgarden.match',transactionId:'fake-tx'}).setProtectedHeader({alg:'ES256'}).sign(keys.privateKey);
+        await expect(verifyPurchase({...input,provider:'apple',token},{APPLE_IAP_ENVIRONMENT:'Auto',APPLE_BUNDLE_ID:'com.cloudgarden.match',APPLE_APP_ID:'12345'})).rejects.toThrow();
+      }
+      expect(fetcher).not.toHaveBeenCalled();
+    }finally{vi.unstubAllGlobals();}
+  });
 });
 describe('purchase preparation provider readiness',()=>{
   it('requires the iOS purchase key and numeric app ID for Production',async()=>{

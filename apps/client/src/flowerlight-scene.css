@@ -6,7 +6,8 @@
 /* Reuse the season scene's authored cream clock plaque (320,185,356,85 in 992×1462). */
 .game-page[data-page="events"] .flowerlight-scene-time{position:absolute;left:32%;top:13.5%;width:36%;height:5.8%;margin:0!important;padding:0;border:0;border-radius:999px;background-size:100% 100%;background-position:center;background-repeat:no-repeat;overflow:hidden;display:grid;place-items:center;font-size:4.9cqw;line-height:1;text-align:center;color:#203e62!important;text-shadow:none;white-space:nowrap;pointer-events:none}
 .flowerlight-scene-time>span{display:grid;place-items:center;width:64%;height:100%;margin-left:28%;font-variant-numeric:tabular-nums}
-.game-page[data-page="events"] .flowerlight-scene-time[data-active="false"]{font-size:3.4cqw;line-height:1.05;white-space:normal}
+.game-page[data-page="events"] .flowerlight-scene-time[data-active="false"]{left:20%;width:60%;font-size:3.4cqw;line-height:1.05;white-space:nowrap;background-image:none!important;background-color:#fff2cf;border:1px solid #e3ba6e;box-shadow:0 2px 2px #62562b26}
+.flowerlight-scene-time[data-active="false"]>span{width:100%;margin-left:0}
 html[lang="en"] .game-page[data-page="events"] .flowerlight-scene-time{font-size:4.1cqw}
 html[lang="en"] .game-page[data-page="events"] .flowerlight-scene-time[data-active="false"]{font-size:3.2cqw}
 .game-page[data-page="events"] .flowerlight-scene-receipt{position:absolute;left:5%;right:5%;top:57.3%;margin:0!important;font-size:clamp(10px,3cqw,12px);line-height:1.2;text-align:center;color:#244b44!important;text-shadow:0 1px #ecf1d8}
@@ -40,12 +41,13 @@ html:not([lang="ko"]) .events-v17 .flowerlight-scene-action{font-size:6.1cqw!imp
 
 /* The illustrated reward panel ends before the separate action row starts. */
 .game-page[data-page="events"] .events-v17.events-v62 .flowerlight-scene-v64{
- display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3cqw;padding-bottom:2cqw;
+ display:flex;flex-direction:column;gap:3cqw;padding-bottom:2cqw;
  background:url('../../../packages/assets/event-design-v62/flowerlight-scene-v74.webp') center bottom/200% auto no-repeat;
- min-height:calc(115cqw + clamp(44px,14cqw,58px) + 5cqw);
+ height:auto;min-height:100%;aspect-ratio:auto;
 }
-.flowerlight-scene-content{position:relative;isolation:isolate;min-height:115cqw;width:100%}
+.flowerlight-scene-content{position:relative;isolation:isolate;flex:none;aspect-ratio:512/698;min-height:0;width:100%}
+.flowerlight-scene-content>.flowerlight-scene-art{object-fit:contain}
 .game-page[data-page="events"] .events-v17.events-v62 .flowerlight-scene-v64>.flowerlight-scene-action{
- position:relative;inset:auto;justify-self:center;align-self:end;width:70%!important;
+ position:relative;inset:auto;flex:none;align-self:center;width:70%!important;margin-top:auto;
 }
 .game-page[data-page="events"] .flowerlight-scene-v64>.flowerlight-scene-error{position:relative;inset:auto;margin:0 3cqw!important}

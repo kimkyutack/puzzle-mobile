@@ -3,11 +3,11 @@ import {START_GIFT_STAGES} from '../../../packages/contracts/src/start-gift';
 import {resetWeeklyEvents,weeklyEvent} from '../../../packages/contracts/src/weekly-events';
 
 // Live service bindings can be absent in local and test Workers.
-export type ApiEnv = { [K in keyof Env as K extends 'APPLE_TEAM_ID'|'APPLE_AUTH_KEY_ID'|'AGE_ACCESS_REQUIRED'|'GUARDIAN_EMAIL' ? never : K]: Env[K] extends string ? string : Env[K] } & {
+export type ApiEnv = { [K in keyof Env as K extends 'APPLE_TEAM_ID'|'APPLE_AUTH_KEY_ID'|'APPLE_APP_ID'|'APPLE_IAP_ENVIRONMENT'|'AGE_ACCESS_REQUIRED'|'GUARDIAN_EMAIL' ? never : K]: Env[K] extends string ? string : Env[K] } & {
   ADMIN_TOKEN?:string; ADMIN_BOOTSTRAP_TOKEN?:string; ADMIN_PASSWORD_PEPPER?:string; GOOGLE_CLIENT_IDS?:string; APPLE_CLIENT_IDS?:string; GOOGLE_SERVICE_ACCOUNT_JSON?:string;
   GOOGLE_PACKAGE_NAME?:string; APPLE_APP_ID?:string; APPLE_IAP_ISSUER_ID?:string; APPLE_IAP_KEY_ID?:string;
   GOOGLE_IAP_ENVIRONMENT?:string;
-  APPLE_IAP_PRIVATE_KEY?:string; APPLE_IAP_ENVIRONMENT?:'Sandbox'|'Production'; APPLE_ROOT_CA_PEMS?:string;
+  APPLE_IAP_PRIVATE_KEY?:string; APPLE_IAP_ENVIRONMENT?:'Sandbox'|'Production'|'Auto'; APPLE_ROOT_CA_PEMS?:string;
   ADMOB_AD_UNITS?:string; ADMOB_REWARD_ITEMS?:string; GOOGLE_RTDN_AUDIENCE?:string; GOOGLE_RTDN_EMAIL?:string;
   APPLE_TEAM_ID?:string; APPLE_AUTH_KEY_ID?:string; APPLE_AUTH_PRIVATE_KEY?:string; APPLE_AUTH_CLIENT_ID?:string; APPLE_AUTH_REDIRECT_URL?:string;
   AUTH_TOKEN_ENCRYPTION_KEY?:string;

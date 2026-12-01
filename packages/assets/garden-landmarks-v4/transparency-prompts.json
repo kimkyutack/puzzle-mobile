@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen",
+  "edits": [
+    {
+      "source": "source/garden-drawer-before-alpha.png",
+      "target": "source/garden-drawer.png",
+      "prompt": "Remove only the white backdrop from this sprite atlas, replacing it with genuine fully transparent alpha. Preserve all twelve game sprites, their shapes colors scale arrangement and damage states exactly. Keep a regular 3-column 4-row atlas, clean empty transparent gutters between rows and columns. No new objects, text, opaque background, shadow background or checkerboard pattern. The drawer cabinet and tool models themselves must stay opaque. Preserve partial transparency only on fine antialiased edges and the dust puff."
+    },
+    {
+      "source": "source/grape-arch-before-alpha.png",
+      "target": "source/grape-arch.png",
+      "prompt": "Edit ONLY the sprite atlas background: remove every pale gray/cream backdrop patch and cloudy rectangle, including inside the arch openings and around all twelve objects, replacing all of it with genuinely transparent alpha. Keep all twelve game objects exactly: three garden arch damage states in row1, three vine stone damage states in row2, falling arch piece and matching debris in rows3/4, dust puff bottom right. Keep three columns four rows with ample EMPTY fully transparent gutters. Preserve the object shapes colors thick sculpted style and clean antialiased edges. Keep dust semi-transparent. No checkerboard pattern or opaque backdrop anywhere. Do not change the game art itself."
+    }
+  ]
+}

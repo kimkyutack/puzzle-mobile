@@ -35,6 +35,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 /// Keep the launch artwork above WKWebView until its first visible web frame.
 /// This does not wait for authentication, API requests or the game asset atlas.
 private final class GardenStartupViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(GardenReviewPlugin())
+    }
+
     private var startupCover: UIImageView?
     private var firstWebFrameReady = false
 
@@ -60,8 +64,46 @@ private final class GardenStartupViewController: CAPBridgeViewController {
         configuration.userContentController.addUserScript(WKUserScript(
             source: Self.firstFrameScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true
         ))
+        #if DEBUG
+        configuration.userContentController.add(GardenLoadingDiagnostics(), name: "gardenLoadingDiagnostics")
+        configuration.userContentController.addUserScript(WKUserScript(source: Self.loadingProbe, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // Opt-in simulator QA only; absent from release builds and normal launches.
+        let loadingTest = ProcessInfo.processInfo.environment["GARDEN_STARTUP_TEST"] ?? ""
+        if loadingTest == "retry" || loadingTest == "fail" {
+            let script = """
+            (() => {
+              const original = window.fetch; let hits = 0;
+              window.fetch = function(resource, options) {
+                if (String(resource).includes('frame_obstacle_break_9.') && (\(loadingTest == "fail" ? "true" : "++hits === 1"))) return new Promise(() => {});
+                return original.call(this, resource, options);
+              };
+            })();
+            """
+            configuration.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        #endif
         return super.webView(with: frame, configuration: configuration)
     }
+
+    #if DEBUG
+    private static let loadingProbe = """
+    (() => {
+      const send = value => window.webkit.messageHandlers.gardenLoadingDiagnostics.postMessage(value);
+      window.addEventListener('garden:startup-step', event => send(JSON.stringify(event.detail)));
+      let last = '';
+      const timer = setInterval(() => {
+        const loading = document.querySelector('.story-loading');
+        const state = loading ? 'loading:' + loading.querySelector('small')?.textContent + ':' + loading.querySelector('p')?.textContent : document.querySelector('.home-hub,.board-area') ? 'entered-game' : 'other-screen';
+        if (state !== last) {
+          const pending = window.gardenLoadingDiagnostics?.pending;
+          send(state + (pending ? ' ' + JSON.stringify([...pending.values()].slice(0, 6)) : ''));
+          last = state;
+        }
+        if (state === 'entered-game') clearInterval(timer);
+      }, 2000);
+    })();
+    """
+    #endif
 
     private func revealWebContent() {
         guard !firstWebFrameReady else { return }
@@ -135,6 +177,15 @@ private final class GardenStartupViewController: CAPBridgeViewController {
     })();
     """
 }
+
+#if DEBUG
+private final class GardenLoadingDiagnostics: NSObject, WKScriptMessageHandler {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, let text = message.body as? String else { return }
+        NSLog("[GardenLoading] %@", String(text.prefix(1200)))
+    }
+}
+#endif
 
 /// WKUserContentController retains its handler; the callback captures the VC weakly.
 private final class GardenStartupMessageHandler: NSObject, WKScriptMessageHandler {

@@ -20,7 +20,7 @@ export function eventTabs(input:Omit<EventTabInput,'personal'|'guild'>&Partial<P
  if((player.level>=gameEventConfig('treasure',input.settings).minLevel||input.treasurePlaying)&&enabled('treasure')&&(gameEventAvailable('treasure',input.settings,now)||input.treasurePlaying))result.push({id:'treasure',title:'보물 카드',attention:!!input.treasurePlaying||gameEventAvailable('treasure',input.settings,now)&&(input.treasureRemaining??0)>0});
 
  result.push({id:'season',title:'시즌 이벤트',attention:!!input.personal&&!!input.guild&&seasonClaimable({season:input.season,personal:input.personal,guild:input.guild},input.hasGuild,now)>0});
- if(player.level>=5&&input.socialAllowed!==false&&enabled('guild'))result.push({id:'garden-invite',title:'정원 초대',attention:!!input.invitationClaimable});
+ if(player.level>=5&&input.socialAllowed!==false&&(enabled('guild')||enabled('friends')))result.push({id:'garden-invite',title:'정원 초대',attention:!!input.invitationClaimable});
  if(input.rewards?.length)result.push({id:'live-events',title:'이벤트 보상',attention:input.rewards.some(event=>event.status==='published'&&!event.claimed&&now>=event.startsAt&&now<event.endsAt&&(event.reward.coins+event.reward.stars+event.reward.hearts+Object.values(event.reward.items).reduce((sum,n)=>sum+n,0)>0))});
  return result;
 }

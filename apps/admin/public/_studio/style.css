@@ -40,6 +40,20 @@ img { display: block; width: 100%; height: auto; }
 .site-header nav a { display: inline-flex; align-items: center; min-height: 44px; gap: 5px; }
 .site-header nav a:hover, .text-link:hover, .site-footer a:hover, .back-link:hover, .policies a:hover { color: var(--violet); }
 .contact-link span, .text-link span { font-size: 1.1em; }
+.studio-language { position: relative; flex: 0 0 auto; font-size: 13px; font-weight: 700; }
+.studio-language summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 1px solid currentColor; border-radius: 6px; cursor: pointer; list-style: none; }
+.studio-language summary::-webkit-details-marker { display: none; }
+.site-header .studio-language nav { position: absolute; right: 0; top: calc(100% + 7px); z-index: 10; display: grid; gap: 0; min-width: 130px; padding: 6px; background: #211b2c; color: #fff; border: 1px solid #ffffff30; border-radius: 8px; box-shadow: 0 8px 24px #0004; font-size: 13px; }
+.site-header .studio-language nav a { padding: 0 12px; border-radius: 4px; }
+.site-header .studio-language nav a:is(:hover,[aria-current="page"]) { background: #4c319b; color: #fff; }
+:lang(en) .detail h1 { font-size: clamp(48px,7vw,110px); letter-spacing: -.045em; }
+:lang(ja) { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, system-ui, sans-serif; }
+@media(max-width:680px) {
+  .site-header { height: auto; min-height: 100px; flex-wrap: wrap; gap: 0 12px; padding-block: 10px; }
+  .site-header>.studio-language { margin-left: auto; }
+  .site-header>nav { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; gap: 4px 24px; }
+  .site-header>.brand { min-height: 44px; }
+}
 
 .button {
   display: inline-flex;

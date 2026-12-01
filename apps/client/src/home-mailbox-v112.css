@@ -1,0 +1,9 @@
+/* Keep the mailbox with the upper utilities, clear of both dock states. */
+.home-command-home.home-progress-v106>.home-mailbox-shortcut{
+ position:absolute;left:12px;top:calc(var(--safe-top) + 62px);z-index:11;
+ display:grid;place-items:center;width:52px;height:52px;min-height:44px;
+ padding:0;isolation:isolate;background:none;border:0;box-shadow:none;
+}
+.home-command-home .home-mailbox-shortcut>.icon{display:block;width:52px;height:52px;object-fit:contain}
+.home-command-home .home-mailbox-shortcut>.reward-dot{position:absolute;top:1px;right:0}
+.home-command-home .home-mailbox-shortcut:focus-visible{outline:3px solid #ffe16a;outline-offset:2px;border-radius:8px}

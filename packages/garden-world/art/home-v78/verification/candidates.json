@@ -1,0 +1,141 @@
+{
+  "original": {
+    "width": 853,
+    "height": 1844,
+    "sha256": "06e20eb282abb4efdd640a3d6ef17e6d5e9122fb75fe9410cdf9fc246d1bc5c9"
+  },
+  "method": "Direct original pixels sampled by affine UV coordinate crop (bilinear resampling only). Original ground alpha copied verbatim. No AI redraw, color correction, sharpening, painted seam, procedural noise or aesthetic filtering.",
+  "gridAnalysis": {
+    "u": "x+2y",
+    "uPeriod": 134,
+    "uPhase": 60,
+    "v": "x-2y",
+    "vPeriod": 136,
+    "vPhase": 125
+  },
+  "candidates": [
+    {
+      "id": "a",
+      "u0": 730,
+      "u1": 864,
+      "v0": -147,
+      "v1": -11,
+      "vertices": {
+        "left": {
+          "x": 291.5,
+          "y": 219.25
+        },
+        "top": {
+          "x": 359.5,
+          "y": 185.25
+        },
+        "right": {
+          "x": 426.5,
+          "y": 218.75
+        },
+        "bottom": {
+          "x": 358.5,
+          "y": 252.75
+        }
+      },
+      "patchBounds": {
+        "left": 289,
+        "top": 183,
+        "width": 140,
+        "height": 73
+      },
+      "mean": [
+        136.98,
+        175.39,
+        61.16
+      ],
+      "sd": [
+        3.75,
+        3.36,
+        3.01
+      ]
+    },
+    {
+      "id": "b",
+      "u0": 864,
+      "u1": 998,
+      "v0": -11,
+      "v1": 125,
+      "vertices": {
+        "left": {
+          "x": 426.5,
+          "y": 218.75
+        },
+        "top": {
+          "x": 494.5,
+          "y": 184.75
+        },
+        "right": {
+          "x": 561.5,
+          "y": 218.25
+        },
+        "bottom": {
+          "x": 493.5,
+          "y": 252.25
+        }
+      },
+      "patchBounds": {
+        "left": 424,
+        "top": 182,
+        "width": 140,
+        "height": 73
+      },
+      "mean": [
+        131.88,
+        172.05,
+        59.52
+      ],
+      "sd": [
+        3.32,
+        3.08,
+        2.87
+      ]
+    },
+    {
+      "id": "c",
+      "u0": 730,
+      "u1": 864,
+      "v0": -11,
+      "v1": 125,
+      "vertices": {
+        "left": {
+          "x": 359.5,
+          "y": 185.25
+        },
+        "top": {
+          "x": 427.5,
+          "y": 151.25
+        },
+        "right": {
+          "x": 494.5,
+          "y": 184.75
+        },
+        "bottom": {
+          "x": 426.5,
+          "y": 218.75
+        }
+      },
+      "patchBounds": {
+        "left": 357,
+        "top": 149,
+        "width": 140,
+        "height": 73
+      },
+      "mean": [
+        138.45,
+        176.66,
+        62.38
+      ],
+      "sd": [
+        3.93,
+        3.39,
+        3.21
+      ]
+    }
+  ]
+}

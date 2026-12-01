@@ -157,8 +157,11 @@ export async function purchase(env:ApiEnv,userId:string,body:Record<string,unkno
   if(stored?.status==='refunded')return {granted:false,state:'cancelled',player:await readPlayer(env.DB,userId)};
   const intentId=purchaseIntentId;
   ensure(!intent.transaction_id||intent.transaction_id===verified.transactionId,'PURCHASE_INTENT_USED','다른 거래에 사용된 구매 요청입니다.',409);
+  const bindingArgs=[intentId,verified.provider,verified.environment,verified.transactionId] as const;
+  const otherIntentPurchase="SELECT 1 FROM purchases WHERE intent_id=? AND (provider<>? OR environment<>? OR transaction_id<>?)";
+  ensure(!await one(env.DB,otherIntentPurchase,...bindingArgs),'PURCHASE_INTENT_USED','다른 거래에 사용된 구매 요청입니다.',409);
   if(verified.state!=='purchased'){
-    await env.DB.batch([assertSQL(env.DB,'SELECT deleted_at IS NULL FROM players WHERE id=?',userId),sql(env.DB,'INSERT INTO purchases(provider,transaction_id,user_id,product_id,environment,status,verified_json,created_at,intent_id) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(provider,environment,transaction_id) DO NOTHING',verified.provider,verified.transactionId,userId,product.id,verified.environment,verified.state,JSON.stringify(verified),Date.now(),intentId),sql(env.DB,'UPDATE purchase_intents SET status=?,transaction_id=? WHERE id=?',verified.state==='pending'?'pending':'cancelled',verified.transactionId,intentId),sql(env.DB,'DELETE FROM tx_assertions')]);
+    await env.DB.batch([assertSQL(env.DB,'SELECT deleted_at IS NULL FROM players WHERE id=?',userId),assertSQL(env.DB,'SELECT NOT EXISTS('+otherIntentPurchase+')',...bindingArgs),sql(env.DB,'INSERT INTO purchases(provider,transaction_id,user_id,product_id,environment,status,verified_json,created_at,intent_id) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(provider,environment,transaction_id) DO NOTHING',verified.provider,verified.transactionId,userId,product.id,verified.environment,verified.state,JSON.stringify(verified),Date.now(),intentId),sql(env.DB,'UPDATE purchase_intents SET status=?,transaction_id=? WHERE id=?',verified.state==='pending'?'pending':'cancelled',verified.transactionId,intentId),sql(env.DB,'DELETE FROM tx_assertions')]);
     return {granted:false,state:verified.state,player:await readPlayer(env.DB,userId)};
   }
   const source=`${verified.provider}:${verified.environment}:${await digest(verified.transactionId)}`;
@@ -175,6 +178,7 @@ export async function purchase(env:ApiEnv,userId:string,body:Record<string,unkno
       ensure(!monthly.purchased,'MONTHLY_BUNDLE_ALREADY_PURCHASED','이번 달 공략 도구 꾸러미를 이미 구매했어요.',409);
     }
     const grant=purchaseGrantForIntent(product,intent.grant_data);
+    tx.statements.push(assertSQL(tx.db,'SELECT NOT EXISTS('+otherIntentPurchase+')',...bindingArgs));
     tx.player.coins+=grant.coins;for(const [item,quantity] of Object.entries(grant.items))tx.player.inventory[item as Item].normal+=quantity??0;
     if(grant.unlimitedSeconds)tx.player.unlimitedUntil=Math.max(tx.now,tx.player.unlimitedUntil)+grant.unlimitedSeconds*1000;
     if(product.kind==='pass'){ensure(intent.season_id,'NO_SEASON','시즌이 지정되지 않은 구매입니다.');ensure(!await one(tx.db,'SELECT 1 FROM season_owners WHERE user_id=? AND season_id=?',userId,intent.season_id),'PRODUCT_ALREADY_OWNED','이번 시즌의 패스를 이미 보유하고 있어요.',409);tx.statements.push(sql(tx.db,'INSERT INTO season_owners VALUES(?,?,?)',userId,intent.season_id,source));}
@@ -223,7 +227,17 @@ export async function processPurchaseEvent(env:ApiEnv,provider:string,eventId:st
     else if(e.userId&&e.productId&&e.signedTransactionInfo){const intent=await one<PurchaseIntentRow>(env.DB,'SELECT * FROM purchase_intents WHERE id=?',e.userId);if(intent)await purchase(env,intent.user_id,{provider:'apple',productId:e.productId,token:e.signedTransactionInfo,purchaseIntentId:intent.id});}
   }else{
     const e=JSON.parse(row.payload) as Awaited<ReturnType<typeof verifyGoogleNotification>>;
-    if(e.voidedPurchaseNotification)await refund(env,provider,String(env.GOOGLE_IAP_ENVIRONMENT),e.voidedPurchaseNotification.purchaseToken,row.created_at);
+    if(e.voidedPurchaseNotification){
+      const policy=env.GOOGLE_IAP_ENVIRONMENT,token=e.voidedPurchaseNotification.purchaseToken;
+      ensure(policy==='Sandbox'||policy==='Production'||policy==='Auto','PROVIDER_NOT_CONFIGURED','Google 구매 환경을 확인해 주세요.',503);
+      // Authenticated RTDN does not carry an environment. Use the environment
+      // recorded from Google's verified purchase, never the string "Auto".
+      const known=await rows<{environment:string}>(env.DB,"SELECT environment FROM purchases WHERE provider='google' AND transaction_id=? AND (?='Auto' OR environment=?)",token,policy,policy);
+      ensure(known.length<=1,'PURCHASE_ENVIRONMENT_MISMATCH','환불 구매 환경을 확인할 수 없습니다.',409);
+      // Deleted accounts retain only Production receipt hashes; Sandbox has
+      // no retained financial record and cannot match this fallback.
+      await refund(env,provider,known[0]?.environment??(policy==='Sandbox'?'Sandbox':'Production'),token,row.created_at);
+    }
     else if(e.oneTimeProductNotification){const n=e.oneTimeProductNotification;const binding=await lookupGooglePurchaseBinding(n.purchaseToken,env);const intent=await one<PurchaseIntentRow>(env.DB,'SELECT * FROM purchase_intents WHERE receipt_binding=?',binding);if(intent)await purchase(env,intent.user_id,{provider:'google',productId:n.sku,token:n.purchaseToken,purchaseIntentId:intent.id});}
   }
   await sql(env.DB,"UPDATE external_events SET processed=1,payload='{}' WHERE provider=? AND event_id=?",provider,eventId).run();

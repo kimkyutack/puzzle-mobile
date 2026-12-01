@@ -16,7 +16,8 @@ describe('event icon availability and attention',()=>{
   const value=input();expect(eventTabs(value).map(tab=>tab.id)).toEqual(['attendance','flowerlight','treasure','season','garden-invite']);
   value.socialAllowed=false;expect(ready(value,'garden-invite')).toBeUndefined();
   value.socialAllowed=true;value.player.level=4;expect(ready(value,'garden-invite')).toBeUndefined();
-  value.player.level=5;value.features={guild:false};expect(ready(value,'garden-invite')).toBeUndefined();
+  value.player.level=5;value.features={guild:false,friends:true};expect(ready(value,'garden-invite')).toBe(false);
+  value.features={guild:false,friends:false};expect(ready(value,'garden-invite')).toBeUndefined();
  });
  it('removes the rescue dot after all three entries are spent, but keeps free resume and resets at KST midnight',()=>{
   const value=input();value.player.animalExpedition={roundId:'panda:001',animal:'panda',completedStages:2,completedAttempts:[],dailyAttempts:{day:missionPeriod('daily',now).id,used:3}};

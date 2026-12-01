@@ -1,0 +1,22 @@
+{
+  "grid": {
+    "columns": 3,
+    "rows": 2
+  },
+  "sprites": [
+    {
+      "kind": "dome-specimen",
+      "reference": "glass-dome",
+      "prompt": "Create ONLY six isolated destruction sprites for the cream specimen plant pot in the reference's second row. Match its bright chunky glossy mobile puzzle-game style. Exact 3 columns x 2 rows on genuine transparent background, generous empty gutters, no text or scene. Row 1: one large broken cream ceramic rim segment, one curved cream ceramic wall shard showing brown inner clay, one torn bright green leaf. Row 2: one brown soil clod, one short golden pedestal fragment, one small soft brown soil dust puff. Each piece independent and fully isolated; no complete pot, no frame or badge, no decorative background.",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-8af2b458-0944-423b-8120-0ece7e6f0eb6.png",
+      "source": "packages/assets/garden-waterworks-v2/source/dome-specimen-debris.png"
+    },
+    {
+      "kind": "light-receiver",
+      "reference": "droplet-lens",
+      "prompt": "Create ONLY six isolated destruction sprites for the ivory light receiver pot in the reference's second row, not the droplet lens itself. Match its bright chunky glossy mobile puzzle-game style. Exact 3 columns x 2 rows on genuine transparent background with generous empty gutters. No text, scene, frame or badge. Row 1: one large ivory ceramic rim shard with a small golden edge, one bright aqua gemstone shard, one thick broken golden rim segment. Row 2: one small aqua glass chip, one golden foot fragment, one small soft aqua glass sparkle puff. All six fragments separated, individually recognizable, no complete vessel.",
+      "original": "/Users/kimkyutack/.codex/generated_images/01a19a0c-6a0f-7292-88a9-af1911f52d1b/exec-e7ae29ab-9cf4-43ce-bde0-af5de76355bc.png",
+      "source": "packages/assets/garden-waterworks-v2/source/light-receiver-debris.png"
+    }
+  ]
+}

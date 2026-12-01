@@ -1,0 +1,9 @@
+{
+  "tileWidth": 64,
+  "tileHeight": 32,
+  "drawFactor": 1.008,
+  "devicePixelRatio": 4,
+  "source": "Exact original weathered two-row paver strip with grass joins/margins, not a fabricated full pavement diamond.",
+  "orientation": "Default source strip runs along world +x axis; rotate with existing path rotation for perpendicular direction.",
+  "notes": "Ground and path contain original source pixels only; no procedural paving or AI redraw."
+}

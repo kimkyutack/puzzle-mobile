@@ -21,9 +21,11 @@ import {applyPreferences,rememberPreferences,pendingPreferences,confirmPreferenc
 import {AREAS,RESTORATIONS,STORY_SCENES,storyForTask,getUnlockedStories} from '@garden/content';
 import type {GardenWorldState} from '../../../packages/garden-world/src';
 import {prepareAssets,goalArt,POWER_RAINBOW_ART} from './assets';
+import {AssetLoadingError} from './asset-loading';
 import {ApiFailure,key,request,serverNow,duration,clearSession} from './api';
 import {onResume,onGuidedBack,rewardedAds,purchases,setSceneChrome} from './platform';
 import {childAccount} from './platform/account-age';
+import {requestStoreReviewAfterLevel10} from './platform/store-review';
 import {configureSound,pauseAudio,sound,startMusic} from './sound';
 import ArtSurface from './ArtSurface';
 import Board from './CascadeBoard';
@@ -56,7 +58,8 @@ import {featureHelp,unseenBoardFeatures} from './feature-help';
 import {cacheHelp,knownHelp,pendingHelp,rememberHelp,completeHelpSync} from './help-history';
 import {applyPlayerLanguage,useI18n,translateText} from './i18n';
 import {syncLanguagePreference} from './locale-preference';
-import {reconcileCachedRun,type CachedRun} from './recovery';
+import {type CachedRun} from './recovery';
+import {createRecoveryExecutor,reconcileLiveRun} from './recovery-executor';
 import {pendingMutation} from './mutation-recovery';
 import {HeartStartFlow} from './heart-start-flow';
 import {createRunGateway} from './run-gateway';
@@ -127,6 +130,8 @@ export default function App(){
  const [calculating,setCalculating]=useState(false);
  const puzzleExecutor=useRef<ReturnType<typeof createPuzzleExecutor>|null>(null);
  useEffect(()=>{const executor=createPuzzleExecutor();puzzleExecutor.current=executor;return()=>{puzzleExecutor.current=null;executor.dispose();}},[]);
+ const recoveryExecutor=useRef<ReturnType<typeof createRecoveryExecutor>|null>(null);
+ useEffect(()=>{const executor=createRecoveryExecutor();recoveryExecutor.current=executor;return()=>{recoveryExecutor.current=null;executor.dispose();}},[]);
  useEffect(()=>{++restoreGeneration.current;restorationGuard.current=false;setGardenBusy(false);firstRestorationBusy.current=false;setRestorationVisual(null);setRestoredWorld(null);gardenTimers.current.forEach(clearTimeout);gardenTimers.current=[];return()=>{++restoreGeneration.current;gardenTimers.current.forEach(clearTimeout);};},[player?.id]);
  const updatePlayer=(p:Player)=>{if(playerRef.current?.id===p.id&&playerRef.current.version>p.version)return;p=applyPreferences(p);configureSound(p.settings.sound,p.settings.haptics,p.settings.music);cacheHelp(p.id,p.tutorials);applyPlayerLanguage(p);playerRef.current=p;setPlayer(p)};
  const updateRun=(r:Run|null)=>{if(r){ensureVersion(r);const current=runRef.current;if(current?.id===r.id&&stateHash(current.state)===stateHash(r.state))r={...r,state:current.state};}runRef.current=r;setRun(r)};
@@ -148,6 +153,14 @@ export default function App(){
  useEffect(()=>{if(!pendingStory||screen!=='home'||menu||activeStory||restorationVisual||!player)return;const scene=STORY_SCENES.find(item=>item.id===pendingStory);setPendingStory(null);if(scene&&getUnlockedStories(player).includes(scene.id)&&!narrative.story?.seen.includes(scene.id)){storyReturn.current=scene.taskId?'garden':'';setStoryError('');setActiveStory(scene);}},[pendingStory,screen,menu,activeStory,restorationVisual,player?.restored,player?.level,narrative.story]);
  const pendingDiscovery=useRef<{runId:string;features:string[]}|null>(null);
  const itemHelpSeen=player?knownHelp(player.id,player.tutorials):[];
+ const reviewReady=ready&&!!player&&player.level>10&&!busy&&!animating&&!unlock&&!activeStory&&!pendingStory&&!restorationVisual&&!firstStep&&!error&&!updateRequired&&!authRecovery&&
+  (screen==='home'&&!menu||screen==='play'&&menu==='win'&&run?.status==='won');
+ useEffect(()=>{
+  if(!reviewReady||!player)return;
+  let current=true;
+  const timer=setTimeout(()=>{void requestStoreReviewAfterLevel10(player.level,()=>current&&!document.hidden);},1200);
+  return()=>{current=false;clearTimeout(timer);};
+ },[reviewReady,player?.id,player?.level,screen,menu,run?.id]);
  const itemGuide=useMemo(()=>screen==='play'&&run&&!menu&&!unlock&&!tool&&!(tutorial&&run.state.turn===0&&run.level.tutorial?.feature==='swap')?contextualItemGuide(run.state,itemHelpSeen):null,[screen,run?.state,menu,unlock,tool,tutorial,itemHelpSeen.join('|')]);
  const screenRef=useRef(screen);screenRef.current=screen;
  const menuRef=useRef(menu);menuRef.current=menu;
@@ -253,15 +266,20 @@ export default function App(){
       idempotencyKey:batch.id,sequence:batch.sequence,actions:batch.actions,...(batch.finishOnWin?{finishOnWin:true}:{}),
      });
      if(!ownsRun(initial)||cache.current!==c)return;
-     const decision=reconcileCachedRun(confirmed.current!,c,res.run);
-     if(decision.kind==='conflict'){
-      localStorage.setItem(cacheKey(r.userId)+'-conflict',JSON.stringify(decision.archive));
-      setMenu(value=>value==='win'||value==='hidden-mission'?'':value);
-     }
-     cache.current=decision.cache;
-     const current=confirmed.current!;
-     confirmed.current=current.sequence>res.run.sequence?current:res.run;
-     updatePlayer(res.player);updateRun(decision.run);confirmedClear(res);persist();setOffline(false);
+     const executor=recoveryExecutor.current;if(!executor)return;
+     const applied=await reconcileLiveRun(executor,
+      ()=>recoveryExecutor.current===executor&&ownsRun(initial)?{latestRun:confirmed.current!,cache:cache.current!}:null,
+      decision=>{
+       if(decision.kind==='conflict'){
+        localStorage.setItem(cacheKey(r.userId)+'-conflict',JSON.stringify(decision.archive));
+        setMenu(value=>value==='win'||value==='hidden-mission'?'':value);
+       }
+       cache.current=decision.cache;
+       const current=confirmed.current!;
+       confirmed.current=current.sequence>res.run.sequence?current:res.run;
+       updatePlayer(res.player);updateRun(decision.run);confirmedClear(res);persist(true);setOffline(false);
+      },res.run);
+     if(!applied)return;
     }
     if(!ownsRun(initial))return;
     if(cache.current?.abandonPending){
@@ -360,9 +378,9 @@ export default function App(){
   if(!pending)setStartError(current=>[t('status.saving'),t('status.endingRun'),tr('보상을 확인하고 있어요.')].includes(current)?'':current);
  },[pending]);
  useEffect(()=>{let cancelled=false;async function boot(){try{
-   await Promise.all([prepareAssets(setProgress),document.fonts.load('18px Jua'),document.fonts.load('18px "Lilita One"')]);
+   await prepareAssets(setProgress);
    const res=await request<StateResponse>('/me');
-   if(cancelled)return;try{res.player=await syncLanguagePreference(res.player,async language=>(await request<{player:Player}>('/me',{key:key(),settings:{language}},'PATCH')).player)}catch{notify(tr("언어는 이 기기에 저장했어요. 연결되면 다시 동기화해요."))}if(cancelled)return;updatePlayer(res.player);setReady(true);void flushHelp();void flushPreferences();if(res.activeRun)ensureVersion(res.activeRun);
+   if(cancelled)return;try{res.player=await syncLanguagePreference(res.player,async language=>(await request<{player:Player}>('/me',{key:key(),settings:{language}},'PATCH')).player)}catch{notify(tr("언어는 이 기기에 저장했어요. 연결되면 다시 동기화해요."))}if(cancelled)return;updatePlayer(res.player);void flushHelp();void flushPreferences();if(res.activeRun)ensureVersion(res.activeRun);
    if(purchases.available())void purchases.recover(res.player.id,input=>request('/purchases/verify',input)).finally(refresh).catch(()=>notify(tr("이전 구매 확인을 설정에서 다시 시도할 수 있어요.")));
    let saved:CachedRun|null=null;
    try{
@@ -379,20 +397,23 @@ export default function App(){
    }
    if(res.activeRun&&res.activeRun.status==='active'&&res.activeRun.expiresAt>serverNow()){
     confirmed.current=res.activeRun;
-    const decision=reconcileCachedRun(res.activeRun,saved);
+    const executor=recoveryExecutor.current;if(!executor)return;
+    const decision=await executor.reconcile(res.activeRun,saved);
+    if(cancelled||recoveryExecutor.current!==executor||playerRef.current?.id!==res.player.id)return;
     cache.current=decision.cache;
     if(decision.kind==='conflict')localStorage.setItem(cacheKey(res.player.id)+'-conflict',JSON.stringify(decision.archive));
     setTutorial(!knownHelp(res.player.id,res.player.tutorials).includes(res.activeRun.level.tutorial?.feature||''));
-    updateRun(decision.run);persist();
+    updateRun(decision.run);persist();setReady(true);
     if(!decision.cache.abandonPending)setScreen('play');
     void sync().catch(error=>notify(error instanceof Error?error.message:tr('보상을 확인하고 있어요.')));
    }else{
+    setReady(true);
     if(saved?.abandonPending)localStorage.removeItem(cacheKey(res.player.id));
     if(sessionStorage.getItem('garden-recover-account')==='1'){
      sessionStorage.removeItem('garden-recover-account');setScreen('home');setMenu('settings');
     }else if(res.player.level===1&&!saved?.abandonPending)await start(true);
    }
-  }catch(e){if(!cancelled){setError(e instanceof Error?e.message:tr("정원을 불러오지 못했어요."));if(e instanceof ApiFailure&&['UNAUTHORIZED','ACCOUNT_NOT_FOUND','SESSION_EXPIRED','AUTH_REQUIRED','REFRESH_EXPIRED'].includes(e.code))setAuthRecovery(true);}}}void boot();return()=>{cancelled=true}},[]);
+  }catch(e){if(!cancelled){setError(e instanceof AssetLoadingError?tr('정원 리소스를 불러오지 못했어요. 연결을 확인해 주세요.')+` [${e.phase}: ${e.file}]`:e instanceof Error?e.message:tr("정원을 불러오지 못했어요."));if(e instanceof ApiFailure&&['UNAUTHORIZED','ACCOUNT_NOT_FOUND','SESSION_EXPIRED','AUTH_REQUIRED','REFRESH_EXPIRED'].includes(e.code))setAuthRecovery(true);}}}void boot();return()=>{cancelled=true}},[]);
  useEffect(()=>{const timer=setInterval(()=>setClock(n=>n+1),1000);const online=()=>{setOffline(false);void flushHelp();void flushPreferences();void sync().then(refresh).catch(()=>{})};const no=()=>setOffline(true);window.addEventListener('online',online);window.addEventListener('offline',no);const visibility=()=>{if(document.hidden){pauseAudio();void sync();}else{void flushPreferences();void sync().then(refresh).catch(()=>{});startMusic()}};document.addEventListener('visibilitychange',visibility);window.addEventListener('garden:audio-pause',pauseAudio);window.addEventListener('garden:audio-resume',startMusic);let release:(()=>void)|undefined;void onResume(online).then(v=>{release=v});return()=>{clearInterval(timer);window.removeEventListener('online',online);window.removeEventListener('offline',no);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('garden:audio-pause',pauseAudio);window.removeEventListener('garden:audio-resume',startMusic);release?.()}},[]);
  useEffect(()=>{if(!pending)return;const timer=setInterval(()=>{void sync()},5000);return()=>clearInterval(timer)},[pending]);
  useEffect(()=>{if(!adIntent||!['reserved','pending','review'].includes(adIntent.status))return;let cancelled=false,attempts=0;const timer=setInterval(()=>{if(++attempts>6){clearInterval(timer);return;}void request<{intent:RewardIntent|null}>('/ads/reward-intents/'+adIntent.id).then(r=>{if(cancelled||!r.intent)return;setAdIntent(r.intent);if(r.intent.status==='granted'){setAdStatus(tr("추가 코인을 받았어요!"));void refresh();clearInterval(timer);}}).catch(()=>{});},2000);return()=>{cancelled=true;clearInterval(timer)};},[adIntent?.id]);

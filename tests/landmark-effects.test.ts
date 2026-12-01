@@ -1,0 +1,21 @@
+import {describe,it,expect,vi} from 'vitest';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import sharp from 'sharp';
+import {ENGINE_VERSION} from '@garden/contracts';
+import {applyAction,createGame} from '@garden/core';
+import {LANDMARK_OBSTACLES,landmarkArt,landmarkDebrisFamily} from '../packages/contracts/src/garden-landmarks';
+import {landmarkCandidate} from '../packages/content/src/garden-landmarks';
+import {effectTiming} from '../apps/client/src/visual-timing';
+import {foundryTravel} from '../apps/client/src/foundry-timing';
+import {impactOverlays,obstacleRefillAt} from '../apps/client/src/impact-overlays';
+vi.mock('../apps/client/src/assets',()=>({assetImage:(id:string)=>id.startsWith('landmark-')?{naturalWidth:256,naturalHeight:256}:undefined}));
+import {createObstacleDebris,type DebrisPose} from '../apps/client/src/obstacle-debris';
+import {createFoundryEffects} from '../apps/client/src/foundry-effects';
+const root='packages/assets/garden-landmarks-v4/runtime';
+describe('new landmark raster assets and transport beats',()=>{
+ it('provides four distinct matching fragments rather than duplicating one chip',()=>{for(const kind of LANDMARK_OBSTACLES){const hashes=[0,1,2,3].map(i=>createHash('sha256').update(fs.readFileSync(`${root}/landmark-${landmarkDebrisFamily(kind)}-debris-${i}.webp`)).digest('hex'));expect(new Set(hashes).size,kind).toBe(4);}});
+ it('provides fresh body states, material shards and dust for every goal and obstacle',()=>{for(const kind of LANDMARK_OBSTACLES){for(let frame=0;frame<3;frame++)expect(fs.existsSync(`${root}/landmark-${kind}-${frame}.webp`),kind).toBe(true);for(let i=0;i<4;i++)expect(fs.existsSync(`${root}/landmark-${landmarkDebrisFamily(kind)}-debris-${i}.webp`),kind).toBe(true);expect(fs.existsSync(`${root}/landmark-${landmarkDebrisFamily(kind)}-dust.webp`),kind).toBe(true);}});
+ it('delays actual lift motion until landing pads fold and blocks refill through the move',()=>{const l=landmarkCandidate({kind:'lift',layout:'bottom',load:0,intro:true},27539,ENGINE_VERSION);let s=createGame(l),checked=false;for(let i=0;i<20&&s.status==='playing';i++){const o=Object.values(s.obstacles).find(o=>o.kind==='garden-lift')!;if(!o)break;const r=applyAction(s,{type:'booster',item:'hammer',at:o.anchor});const moving=r.events.find(e=>e.kind==='foundry-landmark-lift-descend');if(moving){const timing=effectTiming(r.events,r.state),steps=impactOverlays(s,r.state,r.events,timing),motion=steps.find(x=>x.kind==='obstacle'&&x.motionFrom!==undefined);expect(motion).toBeTruthy();expect(motion?.kind==='obstacle'&&motion.motionMs).toBe(680);checked=true;break;}s=r.state;}expect(checked).toBe(true);});
+ it('uses newly drawn matching fragments for all landmark materials',()=>{for(const kind of LANDMARK_OBSTACLES){let painted:readonly DebrisPose[]=[];const fx=createObstacleDebris({bounds:()=>({x:0,y:0,width:430,height:900}),paint:p=>{painted=p},destroy:()=>{}});fx.burst(kind,{x:200,y:400},44,100,450,true,4);fx.update(200);expect(painted.length,kind).toBeGreaterThan(0);expect(painted.every(p=>p.art.startsWith(`landmark-${landmarkDebrisFamily(kind)}-debris-`)),kind).toBe(true);fx.destroy();}});
+});

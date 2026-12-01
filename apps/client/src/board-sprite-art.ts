@@ -25,7 +25,7 @@ export function boardTexture(id:string,cropMobile=false):Texture{
  const revised=mobileObstacleAlias(id);
  const art=revised&&hasArt(revised)?revised:replacement&&hasArt(replacement)?replacement:id;
  const original=texture(art),known=frames.get(original);
- if(art.startsWith('mobile-')&&!cropMobile)return original;
+ if((art.startsWith('mobile-')||art.startsWith('waterworks-'))&&!cropMobile)return original;
  if(known)return known;
  const image=assetImage(art);
  if(!image)return original;

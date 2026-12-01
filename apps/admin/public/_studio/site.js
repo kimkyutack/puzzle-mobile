@@ -5,6 +5,22 @@ const videoError = dialog.querySelector('.video-error');
 const closeVideo = dialog.querySelector('.video-close');
 const dialogImage = dialog.querySelector('.dialog-image');
 const dialogNavigation = dialog.querySelector('.dialog-navigation');
+const siteLocale = document.documentElement.lang;
+const mediaCount = count => siteLocale === 'en' ? `${count} ${count === 1 ? 'item' : 'items'}` : siteLocale === 'ja' ? `${count}件の資料` : `${count}개 자료`;
+const motionLabel = enabled => siteLocale === 'en' ? (enabled ? 'Pause animations' : 'Play animations') : siteLocale === 'ja' ? (enabled ? 'アニメーションを一時停止' : 'アニメーションを再生') : (enabled ? '움직임 일시정지' : '움직임 재생');
+document.querySelectorAll('[data-site-language]').forEach(link => {
+  // A language switch retains a linked gallery item or support section.
+  const target = new URL(link.href);
+  target.search = location.search;
+  target.hash = location.hash;
+  link.href = target.href;
+  link.addEventListener('click', () => {
+    const current = new URL(link.href);
+    current.search = location.search;
+    current.hash = location.hash;
+    link.href = current.href;
+  });
+});
 let opener;
 
 function clearMedia() {
@@ -93,7 +109,7 @@ if (mediaGrid && typeof dialog.showModal === 'function') {
       entry.hidden = !matches;
       return matches;
     });
-    count.textContent = visibleEntries.length + '개 자료';
+    count.textContent = mediaCount(visibleEntries.length);
     empty.hidden = visibleEntries.length !== 0;
   }
 
@@ -296,7 +312,7 @@ if (premiere) {
   function updateMotion() {
     const enabled = !motionPaused && !motionPreference.matches;
     document.body.toggleAttribute('data-motion-paused', !enabled || document.hidden || dialog.open);
-    const label = enabled ? '움직임 일시정지' : '움직임 재생';
+    const label = motionLabel(enabled);
     motionButton.hidden = motionPreference.matches;
     motionButton.classList.toggle('is-playing', enabled);
     motionButton.setAttribute('aria-label', label);

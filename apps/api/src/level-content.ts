@@ -1,4 +1,9 @@
+import {gardenLandmarkLevel} from '../../../packages/content/src/garden-landmarks';
+import {strategicTopologyLevel} from '../../../packages/content/src/strategic-topology';
+import {gardenCraftLevel} from '../../../packages/content/src/garden-craft';
+import {gardenWaterworksLevel} from '../../../packages/content/src/garden-waterworks';
 import {gardenCircuitLevel} from '../../../packages/content/src/garden-circuit';
+import {gardenFoundryLevel} from '../../../packages/content/src/garden-foundry';
 import {campaignPressureLevel} from '../../../packages/content/src/campaign-pressure';
 import {gardenFrontierLevel} from '../../../packages/content/src/garden-frontier';
 import {gardenAssaultLevel} from '../../../packages/content/src/garden-assault';
@@ -44,7 +49,7 @@ export function engineRequest(body:Record<string,unknown>){
  const compatible=supported?SUPPORTED_ENGINE_VERSIONS.filter(v=>supported.includes(v)):SUPPORTED_ENGINE_VERSIONS.slice(SUPPORTED_ENGINE_VERSIONS.findIndex(v=>v===engineVersion));
  return {...input,engineVersion,supportedEngineVersions:compatible};
 }
-export function publishedLevel(id:number,engineVersion:string){
+export function publishedLevelBase(id:number,engineVersion:string){
  let level;
  try{
   const board=progressiveLevel(getLevel(id,engineVersion));
@@ -62,7 +67,7 @@ export function publishedLevel(id:number,engineVersion:string){
   const revised=variedCampaignLevel(level);
   if(revised!==level)level=startBoosterChallenge(revised,true);
   level=gardenCircuitLevel(gardenFrontierLevel(gardenAssaultLevel(gardenSiegeLevel(level))));
-  level=campaignPressureLevel(level);
+  level=gardenLandmarkLevel(gardenCraftLevel(gardenWaterworksLevel(gardenFoundryLevel(campaignPressureLevel(level)))));
  }catch(error){
   if(error instanceof Error&&error.message==='LEVEL_CONTENT_PENDING')throw new HttpError('CONTENT_NOT_READY','새 퍼즐을 준비 중이에요. 잠시 후 다시 확인해 주세요.',503);
   if(error instanceof Error&&error.message==='INVALID_LEVEL_ID')throw new HttpError('CAMPAIGN_COMPLETE','모든 퍼즐을 완료했어요!',409);
@@ -73,6 +78,7 @@ export function publishedLevel(id:number,engineVersion:string){
  ensure(level.engineVersion===engineVersion,'UPDATE_REQUIRED','이 퍼즐의 규칙을 지원하는 앱으로 시작해 주세요.',409);
  return level;
 }
+export function publishedLevel(id:number,engineVersion:string){return strategicTopologyLevel(publishedLevelBase(id,engineVersion));}
 /** Read-only: maps are data, and do not create a run or consume resources. */
 export async function nextLevel(env:ApiEnv,userId:string,requested:string|null,levelId:string|null=null):Promise<LevelPreview>{
  const player=await readPlayer(env.DB,userId),{engineVersion}=engineRequest({...(requested?{engineVersion:requested}:{})});

@@ -25,3 +25,7 @@ hiddenstage-studio/
 .codex-attachments/
 .playwright-cli/
 tests/.scratch/
+
+# Local scratch renders and one-off store tooling output
+tmp/
+outputs/

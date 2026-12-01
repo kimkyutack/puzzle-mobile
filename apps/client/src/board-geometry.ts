@@ -50,6 +50,22 @@ export function sliceCoordinate(at:number,target:number,source:number,leading:nu
 export function boardClip(geometry:BoardGeometry,exists:readonly boolean[],aperture:FrameAperture|null,slices:Insets,resolution=2){
  if(exists.length!==geometry.columns*geometry.rows)throw new Error('Invalid board cell mask');
  const width=Math.ceil(geometry.width*resolution),height=Math.ceil(geometry.height*resolution),pixels=new Uint8ClampedArray(width*height*4);
+ // Dynamic solid-obstacle masks have no frame aperture. Fill contiguous cell spans
+ // instead of allocating a point and mapping coordinates for every single pixel.
+ if(!aperture){
+  const {face,cell,columns}=geometry,runs:Array<{column:number;from:number;to:number}>=[];
+  for(let x=0;x<width;x++){
+   const px=(x+.5)/resolution;if(px<face.x||px>=face.x+face.width)continue;
+   const column=Math.floor((px-face.x)/cell),previous=runs.at(-1);
+   if(previous?.column===column)previous.to=x+1;else runs.push({column,from:x,to:x+1});
+  }
+  for(let y=0;y<height;y++){
+   const py=(y+.5)/resolution;if(py<face.y||py>=face.y+face.height)continue;
+   const row=Math.floor((py-face.y)/cell);
+   for(const run of runs)if(exists[row*columns+run.column])pixels.fill(255,(y*width+run.from)*4,(y*width+run.to)*4);
+  }
+  return {width,height,pixels};
+ }
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const point={x:(x+.5)/resolution,y:(y+.5)/resolution},index=cellIndex(point,geometry);if(index===null||!exists[index])continue;
   if(aperture){const sx=Math.max(0,Math.min(aperture.width-1,Math.floor(sliceCoordinate(point.x,geometry.width,aperture.width,slices.left,slices.right)))),sy=Math.max(0,Math.min(aperture.height-1,Math.floor(sliceCoordinate(point.y,geometry.height,aperture.height,slices.top,slices.bottom))));if(!aperture.inside[sy*aperture.width+sx])continue;}

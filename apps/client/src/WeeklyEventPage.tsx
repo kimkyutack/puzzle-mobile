@@ -12,6 +12,7 @@ import {tr,t} from './i18n';
 import {WORLD_ART} from './garden-world/assets';
 import {arcadeIcons} from './garden-arcade-art';
 import AnimalExpedition from './AnimalExpedition';
+import AnimalRescueScene from './AnimalRescueScene';
 import GardenGameMenu from './GardenGameMenu';
 import ArtSurface from './ArtSurface';
 import {eventDesignArt} from './event-design-art';
@@ -46,6 +47,14 @@ export default function WeeklyEventPage({event,player,onPlayer,onHome,onPage}:{e
  const closeGuide=()=>{markWeeklyGuideSeen(player.id,event);setGuide({scope,open:false,manual:false});};
  const animal=configuredExpeditionRound(data?.settings,now).animal;
  const scene=event==='animal-expedition'?eventDesignArt.rescue:event==='acorn-pinball'?eventDesignArt.pinball:eventDesignArt.water;
+ const openGuide=()=>setGuide({scope,open:true,manual:true});
+ const guideModal=guideOpen&&(available||guide.scope===scope&&guide.manual)&&<WeeklyEventGuide key={scope} event={event} animal={animal} dailyLimit={gameEventConfig('animalExpedition',data?.settings).dailyLimit} ticketCap={event==='animal-expedition'?0:gameEventConfig(event,data?.settings).ticketCap} reduced={player.settings.reducedMotion} onClose={closeGuide}/>;
+ if(event==='animal-expedition')return <section className="weekly-event-page rescue-designed" data-weekly-event={event} aria-label={tr(titles[event])}>
+  <div className="rescue-event-stage">
+   {available?<AnimalExpedition key={current.key} embedded weekly weeklyEndsAt={current.endsAt} onInfo={openGuide} player={player} onPlayer={onPlayer} onClose={onHome} onPage={onPage}/>
+    :<AnimalRescueScene animal={animal} completed={0} remaining={0} maximum={gameEventConfig('animalExpedition',data?.settings).dailyLimit} endsAt={current.endsAt} now={now} available={false} label={tr('홈으로')} disabled={false} onStart={onHome} onClose={onHome} onInfo={openGuide}/>}
+  </div>{guideModal}
+ </section>;
  return <section className="weekly-event-page weekly-designed" data-weekly-event={event} aria-label={tr(titles[event])}>
   <div className="weekly-event-stage" data-art-root>
   <img className="weekly-event-backdrop" src={scene} alt="" draggable={false}/><ArtSurface/>
@@ -57,12 +66,10 @@ export default function WeeklyEventPage({event,player,onPlayer,onHome,onPage}:{e
   </div>
   <h1 className="weekly-scene-title">{tr(titles[event])}</h1>
   <div className="weekly-event-content">
-   {available?event==='animal-expedition'
-    ?<AnimalExpedition key={current.key} embedded weekly player={player} onPlayer={onPlayer} onClose={onHome} onPage={onPage}/>
-    :<GardenGameMenu key={current.key+event} variant="weekly" game={event} player={player} settings={data?.settings} onPlayer={onPlayer} onPuzzle={()=>onPage('start')}/>
+   {available?<GardenGameMenu key={current.key+event} variant="weekly" game={event} player={player} settings={data?.settings} onPlayer={onPlayer} onPuzzle={()=>onPage('start')}/>
     :<div className="weekly-event-ended"><p>{tr('새로운 주간 이벤트가 시작됐어요.')}</p><Button tone="gold" onClick={onHome}>{tr('홈으로')}</Button></div>}
   </div>
   </div>
-  {guideOpen&&(available||guide.scope===scope&&guide.manual)&&<WeeklyEventGuide key={scope} event={event} animal={animal} dailyLimit={gameEventConfig('animalExpedition',data?.settings).dailyLimit} ticketCap={event==='animal-expedition'?0:gameEventConfig(event,data?.settings).ticketCap} reduced={player.settings.reducedMotion} onClose={closeGuide}/>}
+  {guideModal}
  </section>;
 }

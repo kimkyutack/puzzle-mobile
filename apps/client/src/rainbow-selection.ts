@@ -7,7 +7,7 @@ export function rainbowSelections(events:readonly GameEvent[]):Map<number,Rainbo
  const result=new Map<number,RainbowSelection>();
  for(const [index,event]of events.entries()){
   if(event.type!=='special'||!event.kind?.includes('rainbow'))continue;
-  const parts=combinationParts(event.kind),replacement=parts?.find(kind=>kind!=='rainbow');
+  const parts=combinationParts(event.kind),replacement=event.rainbowDirect?undefined:parts?.find(kind=>kind!=='rainbow');
   const end=events.findIndex((next,i)=>i>index&&(next.type==='fall'||next.type==='spawn'&&next.kind==='normal'));
   const group=events.slice(index+1,end<0?undefined:end),effectId=event.effectId??group.find(next=>(next.type==='remove'||next.type==='hit')&&next.effectId!==undefined)?.effectId;
   const selected=effectId===undefined?[]:group.filter(next=>(next.type==='remove'||next.type==='hit')&&next.effectId===effectId);

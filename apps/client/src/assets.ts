@@ -10,10 +10,11 @@ import {assets as bundledAssets} from '../../../packages/assets/asset-manifest.j
 import {COLORS,supportsVisibleTargets,type Obstacle} from '@garden/contracts';
 import gardenDog from '../../../packages/garden-world/art/runtime/residents-v22/dog-0.png';
 import gardenRabbit from '../../../packages/garden-world/art/runtime/residents-v22/rabbit-0.png';
-import {tr} from "./i18n";
 import {mechanicArtId} from './mechanic-ids';
 import {guildEmblems} from './guild-emblems';
 import {Texture} from 'pixi.js';
+import {Capacitor} from '@capacitor/core';
+import {AssetLoadingSession,VerifiedImageLoader,loadInBatches} from './asset-loading';
 export interface AssetEntry {id:string;runtimePath:string;width:number;height:number;alpha:boolean;contentHash:string;sliceInsets?:{left:number;right:number;top:number;bottom:number};titleCenter?:{x:number;y:number};frames?:string[];fps?:number}
 interface Sequence {id:string;frames:string[];contentHashes:string[];fps:number;loop:boolean}
 export interface Manifest {version:string;assets:AssetEntry[];sequences:Sequence[]}
@@ -56,63 +57,62 @@ function prepareTileGlows(){
   textures.set(`${id}-glow`,Texture.from(canvas));
  }
 }
-const obstacleSprites={...import.meta.glob('../../../packages/assets/obstacle-redesign/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/breakable-obstacles/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/garden-siege/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/varied-obstacles/runtime/*.webp',{eager:true,query:'?url',import:'default'})} as Record<string,string>;
-let obstacleTextures:Promise<void>|undefined;
-function prepareObstacleTextures(){
- if(!obstacleTextures){
-  obstacleTextures=Promise.all(Object.entries(obstacleSprites).map(async([path,url])=>{
-   const id=path.split('/').at(-1)!.slice(0,-5);
-   const image=new Image(); image.src=url;await image.decode();
-   urls.set(id,url);textures.set(id,Texture.from(image));images.set(id,image);
-  })).then(()=>undefined).catch(error=>{obstacleTextures=undefined;throw error;});
- }
- return obstacleTextures;
-}
+const obstacleSprites={...import.meta.glob('../../../packages/assets/garden-landmarks-v4/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/garden-craft-v3/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/garden-waterworks-v2/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/garden-foundry-v1/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/obstacle-redesign/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/breakable-obstacles/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/garden-siege/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/varied-obstacles/runtime/*.webp',{eager:true,query:'?url',import:'default'}),...import.meta.glob('../../../packages/assets/obstacle-fill-v5/runtime/*.webp',{eager:true,query:'?url',import:'default'})} as Record<string,string>;
 const CACHE='cloud-garden-verified-special-v25';
-const cacheStorage=()=>typeof caches==='undefined'?Promise.resolve(null):caches.open(CACHE).catch(()=>null);
 const publicOrigin=(import.meta.env.VITE_ASSET_ORIGIN||'').replace(/\/$/,'');
 const assetVersion=import.meta.env.VITE_ASSET_VERSION||'garden-2026.11.04-campaign-v20';
 const assetUrl=(path:string)=>publicOrigin?`${publicOrigin}/${manifest?.version||assetVersion}${path}`:path;
-async function verifiedImage(path:string,expected:string){
- path=assetUrl(path);const cache=await cacheStorage();
- let res=await cache?.match(path);
- if(!res){res=await fetch(path);if(!res.ok)throw new Error(tr("이미지 로드 실패: {0}",{0:(path)}));}
- const bytes=await res.clone().arrayBuffer();
- const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
- if(hash!==expected){await cache?.delete(path);throw new Error(tr("이미지 버전이 달라요. 다시 연결해 주세요."));}
- await cache?.put(path,res).catch(()=>{});
- const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
- const decoded=new Image();decoded.src=url;await decoded.decode();
- return {url,texture:Texture.from(decoded),image:decoded};
-}
+let activeAssetSession:AssetLoadingSession|undefined;
 export async function prepareAssets(progress:(n:number)=>void){
- const cache=await cacheStorage();
- const response=await fetch(assetUrl('/assets/asset-manifest.json'),{cache:'no-cache'}).catch(()=>cache?.match('garden-verified-manifest'));
- if(!response?.ok)throw new Error(tr("정원 리소스를 불러오지 못했어요. 연결을 확인해 주세요."));
+ activeAssetSession?.cancel();
+ const session=new AssetLoadingSession();activeAssetSession=session;
+ const loader=new VerifiedImageLoader(session,Capacitor.isNativePlatform()&&!publicOrigin,CACHE);
+ try{
+ const response=await loader.response(assetUrl('/assets/asset-manifest.json'));
  const manifestResponse=response.clone();
  manifest=await response.json();
  metadata.clear();for(const asset of manifest.assets)metadata.set(asset.id,asset);
  const essentials=manifest.assets.filter(a=>!a.id.startsWith('frame_'));
- const files=new Map<string,ReturnType<typeof verifiedImage>>();
- let complete=0;const total=essentials.length+(manifest.sequences?.reduce((n,s)=>n+s.frames.length,0)||0)+1;
- await Promise.all(essentials.map(async asset=>{
+ // Later artwork packages override older art before work is queued.
+ const sources=new Map(Object.entries(obstacleSprites).map(([path,url])=>[path.split('/').at(-1)!.slice(0,-5),url]));
+ const files=new Map<string,ReturnType<typeof loader.verified>>();
+ let complete=0;const total=essentials.length+(manifest.sequences?.reduce((n,s)=>n+s.frames.length,0)||0)+sources.size+3;
+ const advanced=()=>{if(!session.signal.aborted)progress(++complete/total);};
+ await loadInBatches(essentials,async asset=>{
   // Pin the tutorial hand to this client build, including with an older cached pack.
   if(asset.id==='hand'){
-   const image=new Image();image.src=tutorialHandBack;await image.decode();
+   const image=await session.retry('hand',attempt=>loader.image(tutorialHandBack,'hand',attempt));
    urls.set(asset.id,tutorialHandBack);textures.set(asset.id,Texture.from(image));images.set(asset.id,image);
-   progress(++complete/total);return;
+   advanced();return;
   }
   const fileKey=asset.runtimePath+'#'+asset.contentHash;
-  let file=files.get(fileKey);if(!file){file=verifiedImage(asset.runtimePath,asset.contentHash);files.set(fileKey,file);}
+  let file=files.get(fileKey);if(!file){file=loader.verified(assetUrl(asset.runtimePath),asset.contentHash);files.set(fileKey,file);}
   const loaded=await file;
-  urls.set(asset.id,loaded.url);textures.set(asset.id,loaded.texture);images.set(asset.id,loaded.image);
-  progress(++complete/total);
- }));
- for(const sequence of manifest.sequences||[]){sequences.set(sequence.id,await Promise.all(sequence.frames.map(async(path,index)=>{const loaded=await verifiedImage(path,sequence.contentHashes[index]!);progress(++complete/total);return loaded.texture;})));}
+  urls.set(asset.id,loaded.url);textures.set(asset.id,Texture.from(loaded.image));images.set(asset.id,loaded.image);
+  advanced();
+ });
+ for(const sequence of manifest.sequences||[]){
+  const frames:Texture[]=Array(sequence.frames.length);
+  await loadInBatches(sequence.frames.map((path,index)=>({path,index})),async({path,index})=>{
+   const loaded=await loader.verified(assetUrl(path),sequence.contentHashes[index]!);frames[index]=Texture.from(loaded.image);advanced();
+  });
+  sequences.set(sequence.id,frames);
+ }
  prepareTileGlows();
- await prepareObstacleTextures();progress(++complete/total);
+ advanced();
+ await loadInBatches([...sources],async([id,url])=>{
+  const image=await session.retry(url,attempt=>loader.image(url,url,attempt));
+  urls.set(id,url);textures.set(id,Texture.from(image));images.set(id,image);advanced();
+ });
+ for(const font of ['18px Jua','18px "Lilita One"']){
+  try{await session.step('font',font,()=>document.fonts.load(font),4000);}catch(error){if(session.signal.aborted)throw error;session.emit('skipped','font',font,1,'using-fallback-font');}
+  advanced();
+ }
  // Only a completely verified pack becomes the fallback. A run never changes its loaded pack.
- await cache?.put('garden-verified-manifest',manifestResponse).catch(()=>{});
+ await loader.optionalCache('cache-write','garden-verified-manifest',cache=>cache.put('garden-verified-manifest',manifestResponse));
+ session.signal.throwIfAborted();
+ session.emit('complete','artwork','all');
+ }catch(error){session.cancel();throw error;}
 }
 export const art=(id:string)=>urls.get(id)||admissionFrames.get(id)?.runtimePath||'';
 export function texture(id:string){const result=textures.get(id);if(!result)throw new Error(`Missing asset: ${id}`);return result;}
@@ -126,6 +126,10 @@ export function releaseSceneTexture(id:string){const remaining=Math.max(0,(textu
 export const POWER_RAINBOW_ART='rainbow_enhanced';
 export const tileArt=(kind:string,color?:string,powered=false)=>kind==='normal'?`tile_${color}`:kind==='rainbow'&&powered?POWER_RAINBOW_ART:kind;
 export function goalArt(kind:string,board?:{obstacles:Record<string,Obstacle>|Obstacle[];engineVersion?:string}){
+ if(kind==='gear-cluster')return 'craft-gear-cluster-0';
+ if(kind==='apple-bough')return 'craft-apple-bough-0';
+ if(kind==='ice-waterwheel')return 'waterworks-ice-waterwheel-projectile';
+ if(kind==='glass-dome')return 'waterworks-glass-dome-projectile';
  const revised=kind==='frost'?'mobile-frost-0':kind==='device'?'mobile-garden-gate-0':mobileObstacleArt({kind:kind as Obstacle['kind'],hp:1,maxHp:1});if(revised&&hasArt(revised))return revised;
  if(isSiegeObstacle(kind))return gardenSiegeArt({kind,hp:1,maxHp:1})!;
  if(isVariedObstacle(kind))return variedObstacleArt({kind,hp:1,maxHp:1})!;

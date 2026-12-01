@@ -21,6 +21,12 @@ function fixture(){
  return {player,data,rewards,operations,state};
 }
 describe('menu attention uses actionable state instead of unrelated or stale aggregate counts',()=>{
+ it('shows unread friend invitations in the friend tab and mailbox, then clears them after reading',()=>{
+  const f=fixture();f.data.notifications.friendInvites=2;
+  expect(f.state().counts.friends).toBe(2);expect(f.state().counts.gifts).toBe(2);expect(f.state().footer.friends).toBe(2);
+  f.data.notifications.friendInvites=0;expect(f.state().counts.friends).toBe(0);expect(f.state().counts.gifts).toBe(0);
+  f.data.notifications.friendInvites=2;f.operations.settings.features.friends=false;expect(f.state().counts.friends).toBe(0);expect(f.state().counts.gifts).toBe(0);
+ });
  it('clears every reward/play dot after everything is completed, even if old notification totals are positive',()=>{
   const f=fixture(),state=f.state();expect(Object.values(state.counts).every(count=>count===0)).toBe(true);expect(Object.values(state.footer).every(count=>count===0)).toBe(true);
  });

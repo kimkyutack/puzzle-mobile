@@ -67,10 +67,15 @@ for(const [path,url]of Object.entries(marketFiles)){
  const id=path.match(/\/([^/]+)\.webp$/)![1]!;
  WORLD_ART[id]=url;
  if(id.startsWith('animal-')){
-  WORLD_ART[id+':rear']=url;
   for(let frame=0;frame<6;frame++)WORLD_ART[`resident:${id}:${frame}`]=url;
-  for(let frame=0;frame<4;frame++)for(const side of ['front','rear'])WORLD_ART[`resident-walk:${id}:${side}:${frame}`]=url;
  }
+}
+// Market animals have their own authored uphill/downhill gait, rather than reusing the front thumbnail.
+const marketWalkFiles=import.meta.glob<string>('../../../../packages/garden-world/art/runtime/market-animals-v130/*.webp',{eager:true,import:'default',query:'?url'});
+for(const [path,url]of Object.entries(marketWalkFiles)){
+ const match=path.match(/\/(animal-(?:hedgehog|duckling))-(front|rear)-(\d)\.webp$/);if(!match)continue;
+ WORLD_ART[`resident-walk:${match[1]}:${match[2]}:${match[3]}`]=url;
+ if(match[2]==='rear'&&match[3]==='0')WORLD_ART[match[1]+':rear']=url;
 }
 const newRearFiles=import.meta.glob<string>('../../../../packages/garden-world/art/runtime/directions-v64/*-rear.webp',{eager:true,import:'default',query:'?url'});
 for(const [path,url]of Object.entries(newRearFiles)){

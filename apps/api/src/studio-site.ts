@@ -44,14 +44,19 @@ export function serveStudioSite(request: Request, assets?: Pick<Fetcher, 'fetch'
   }
   if (!assets || (request.method !== 'GET' && request.method !== 'HEAD')) return;
 
-  if (/^\/official(?:\/(ko|en|ja))?\/?$/.test(path)) {
+  const previousHome = path.match(/^\/official(?:\/(ko|en|ja))?\/?$/);
+  if (previousHome) {
+    const localizedHome = `${previousHome[1] && previousHome[1] !== 'ko' ? '/' + previousHome[1] : ''}/games/cloud-garden/`;
     return assets.fetch(new Request(new URL(assetPrefix + '/games/cloud-garden/', url), { method: 'HEAD' }))
       .then(page => page.ok
-        ? new Response(null, { status: 302, headers: { Location: '/games/cloud-garden/' } })
+        ? new Response(null, { status: 302, headers: { Location: localizedHome } })
         : undefined);
   }
+  const localizedPath = path.match(/^\/(en|ja)(?=\/|$)/);
+  const pagePath = localizedPath ? path.slice(localizedPath[0].length) || '/' : path;
   const isStudioPath = path === '/' || path === '/style.css' || path === '/site.js'
-    || /^\/(gallery|games|stories|media)(\/|$)/.test(path);
+    || /^\/(gallery|games|stories|media)(\/|$)/.test(path)
+    || !!localizedPath && (pagePath === '/' || /^\/(gallery|games|stories)(\/|$)/.test(pagePath));
   if (!isStudioPath) return;
 
   url.pathname = assetPrefix + path;

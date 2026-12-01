@@ -1,3 +1,4 @@
+import LandmarkJourneyPreview from './LandmarkJourneyPreview';
 import {startBoosterWindow} from '../../../packages/contracts/src/start-booster-rush';
 import {useOperations} from './OperationsUI';
 import StartBoosterRush from './StartBoosterRush';
@@ -54,6 +55,7 @@ export default function StartLevelModal({player,levelId=player.level,engineVersi
     </div>
     {level.gardenStage?<GardenStageIntro stage={level.gardenStage}/>:<>
      {level.campaign&&['introduction','practice','celebration'].includes(level.campaign.beat)&&<p className="start-level-hint" data-campaign-beat={level.campaign.beat}>{tr(level.campaign.beat==='introduction'?'새로운 규칙을 만나봐요':level.campaign.beat==='practice'?'새 규칙을 가볍게 연습해요':'시원하게 터뜨리는 연쇄 축제')}</p>}
+     {level.landmark?.kind==='waterfall'&&level.journey?.next&&<LandmarkJourneyPreview level={level}/>}
      {level.strategy&&<div className="start-level-hint"><strong>{tr(level.strategy.name)}</strong><p>{tr(level.strategy.hint)}</p></div>}
     </>}
    </section>

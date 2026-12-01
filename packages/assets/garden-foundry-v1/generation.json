@@ -1,0 +1,122 @@
+{
+  "version": "foundry-v1",
+  "sprites": [
+    {
+      "kind": "acorn-spinner",
+      "source": "packages/assets/garden-foundry-v1/source/acorn-spinner.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Production game sprite atlas, not concept board. Create a genuinely transparent-background PNG, exact uniform 3 columns by 3 rows, 1536x1536 target. Nine equal invisible 512px square cells, large empty transparent gutters inside each cell. NO text, labels, card backgrounds, checkerboard, borders, cast rectangular shadows, scenery or other props. Subject is ONLY the acorn spinning-top from the TOP LEFT module of attached concept sheet A, matched to the existing terracotta jar's chunky polished mobile match-3 rendering, broad highlights, simple saturated turquoise and brass collar, round chestnut wood body. Do not render any of the other five catalogue subjects. Readable at 45 pixels. All top-row body sprites have the SAME camera, scale, center, ground baseline and intact silhouette except the explicitly chipped parts.\nROW 1: cell 1 intact acorn spinning top, short brass tip and turquoise collar; cell 2 same top compressed slightly with a chipped collar; cell 3 same top with large readable shell cracks, pieces still attached.\nROW 2: cell 4 a separate small SPINNING projectile version of same acorn top, tilted 40 degrees, no painted speed lines; cell 5 one large recognizable chestnut shell quarter shard; cell 6 a broken thick turquoise collar piece.\nROW 3: cell 7 a small curved brass rim shard; cell 8 a smaller wooden shell chip; cell 9 a soft warm tan impact dust cloud mixed with three tiny wooden chips, no bright circular magic ring, no vector lines.\nEach cell contains only its specified single sprite; keep every sprite fully inside its cell with minimum 40px transparent margin. Genuine alpha around all parts. Rounded glossy tactile 3D casual mobile game art, not photorealistic and not a flat icon."
+    },
+    {
+      "kind": "marble-dispenser",
+      "source": "packages/assets/garden-foundry-v1/source/marble-dispenser.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Transparent production sprite atlas for ONLY the marble dispenser in TOP RIGHT of reference catalogue A. Nine isolated sprites in exact invisible 3x3 grid, target 1536x1536, each equal square cell with 40px clear alpha margins. NO labels, numbers, borders, backing cards, checkerboard, scenery, painted trails or lines. Chunky rounded glossy mobile match-3 game prop, turquoise and warm brass machine with clear thick glass chamber and wooden THREE-slot catcher attached at the bottom. Match reference jar rendering. Camera near-front slightly downward. The top-row body states have identical scale, position and baseline.\nROW1: intact dispenser containing three marbles and EMPTY 3-slot catcher; same dispenser with one marble in catcher and two remaining in chamber; same dispenser with two marbles in catcher, one in chamber, small readable chips in glass but still intact structure.\nROW2: one standalone large glossy blue glass marble projectile; one thick curved clear-glass shard; one broken turquoise lid segment.\nROW3: one thick wooden catcher segment; one small broken brass collar; one soft tan dust puff with two tiny glass glints, no circular magic ring.\nAll nine cells contain only the requested single sprite. Top bodies fill 80 percent cell height, no crop. Truly transparent background and alpha between all pieces. Original game object, no UI icon circle."
+    },
+    {
+      "kind": "sky-basket",
+      "source": "packages/assets/garden-foundry-v1/source/sky-basket.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Production transparent sprite atlas for ONLY the blue balloon basket in LOWER LEFT of reference catalogue A. Exact 3x3 invisible grid, 1536x1536 target, nine square cells, large 40px transparent gutters and no overflow. No text, numbers, lines, backing icons, scenery, checkerboard or frames. Chunky glossy casual match-3 mobile game rendering matching the jar, blue balloon, ivory fabric panels, thick brown wicker basket with visible golden seed cargo. Top-row bodies must be exactly same scale, perspective, center and height.\nROW1: intact balloon basket with TWO visible small rope knots hanging below basket; same balloon basket with one knot untied, basket slightly compressed; same balloon basket released with both knots gone, ropes neat, basket intact, NOT a popped balloon.\nROW2: separate small tied rope-knot object for the release animation; one large wicker basket corner shard; one loose thick rope loop segment.\nROW3: a smaller curved wicker chip; one small golden cargo cone; a light soft ivory/tan air puff with two loose fibers, no circular magic ring.\nKeep all body parts inside each cell, basket and balloon fully visible. Cute toy prop with no animal or person. Real alpha background around all nine sprites. Do not draw arrows or painted motion streaks."
+    },
+    {
+      "kind": "sand-castle",
+      "source": "packages/assets/garden-foundry-v1/source/sand-castle.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Production transparent PNG game sprite atlas, exactly 3 equal columns x 3 rows, nine isolated objects with generous transparent gutters. No labels, text, card backgrounds, borders, motion lines or scenery. Chunky glossy casual mobile match-3 toy rendering matching the attached terracotta jar; broad simple highlights, warm saturated colors, clean readable silhouette at 45px, not photorealistic, not flat icon. TOP ROW three states of SAME object with identical scale, camera, center and baseline. Body occupies only central 70 percent of each cell. A charming golden sandcastle on a shallow sand base, chunky two towers and turquoise little flag. Top row: intact castle; cracked and slumped castle; low heap of sand rubble and two tower remnants, NO intact towers. Row2: one large falling sand tower chunk; one sand arch shard; one compact sandy brick. Row3: a flag pole fragment; a small sand wedge; soft sandy collapse dust cloud."
+    },
+    {
+      "kind": "postal-sorter",
+      "source": "packages/assets/garden-foundry-v1/source/postal-sorter.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Production transparent PNG game sprite atlas, exactly 3 equal columns x 3 rows, nine isolated objects with generous transparent gutters. No labels, text, card backgrounds, borders, motion lines or scenery. Chunky glossy casual mobile match-3 toy rendering matching the attached terracotta jar; broad simple highlights, warm saturated colors, clean readable silhouette at 45px, not photorealistic, not flat icon. TOP ROW three states of SAME object with identical scale, camera, center and baseline. Body occupies only central 70 percent of each cell. A small turquoise brass postal sorting machine with a cream envelope visible in its front slot, red flag and brown wooden base. Top row: intact closed machine, lever pressed with envelope protruding, chipped casing with open outgoing slot. Row2: one cream sealed envelope with red wax leaf seal, for a flying projectile; turquoise casing shard; wooden foot shard. Row3: brass lever fragment; cream paper curl; soft ivory dust puff. Clearly a toy machine, no faces."
+    },
+    {
+      "kind": "honey-cart",
+      "source": "packages/assets/garden-foundry-v1/source/honey-cart.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Production transparent PNG game sprite atlas, exactly 3 equal columns x 3 rows, nine isolated sprites, large transparent gutters, no text, numbers, border, card, background or motion lines. Chunky glossy colorful casual match-3 mobile game toy props, broad simple highlights, no intricate filigree, readable at 45px. Top row three states at identical scale, center, camera and baseline, each inside central 70 percent of cell. A low wooden honey cargo handcart with two large brass wheels, teal handles and three golden honey jars. ROW1 full jars, one jar cracked and chipped cart side, fewer jars and broken side plank but wheels intact. ROW2 a separate golden honey jar; honey-colored wood shard; brass wheel segment. ROW3 teal handle shard; amber honey drop; warm honey dust puff. No bees, no labels."
+    },
+    {
+      "kind": "folding-bridge",
+      "source": "packages/assets/garden-foundry-v1/source/folding-bridge.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Production transparent PNG game sprite atlas, exactly 3 equal columns x 3 rows, nine isolated sprites, large transparent gutters, no text, numbers, border, card, background or motion lines. Chunky glossy colorful casual match-3 mobile game toy props, broad simple highlights, no intricate filigree, readable at 45px. Top row three states at identical scale, center, camera and baseline, each inside central 70 percent of cell. A short folded wooden garden bridge section, sturdy orange timber planks with teal hinges, horizontal isometric view. ROW1 folded accordion of three planks held by teal metal latch; latch cracked and one plank unfolded; fully extended flat planks with broken latch. ROW2 one separate long wooden plank with teal hinge; a timber wedge shard; teal hinge fragment. ROW3 a wooden splinter; brass bolt; soft warm wood dust puff. These are physical bridge planks, no river or grass, no decorative rectangular frame."
+    },
+    {
+      "kind": "compass-cannon",
+      "source": "packages/assets/garden-foundry-v1/source/compass-cannon.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Production transparent PNG game sprite atlas, exactly 3 equal columns x 3 rows, nine isolated sprites, large transparent gutters, no text, numbers, border, card, background or motion lines. Chunky glossy colorful casual match-3 mobile game toy props, broad simple highlights, no intricate filigree, readable at 45px. Top row three states at identical scale, center, camera and baseline, each inside central 70 percent of cell. A toy garden cannon carriage, teal wood and golden brass, compass emblem. IMPORTANT body sprites are ONLY the squat wheeled carriage and circular rotating mount with NO barrel. ROW1 intact carriage; carriage with chipped wooden front; deeply cracked carriage, same silhouette. ROW2 a separate complete short brass cannon BARREL pointing RIGHT with circular open dark muzzle at its right tip, seen from above three-quarter matching the carriage camera; teal wood shard; brass wheel rim shard. ROW3 an ivory compass needle fragment; small gold bolt; soft tan dust puff. No projectile in body, no animals, no UI."
+    },
+    {
+      "kind": "leaf-press",
+      "source": "packages/assets/garden-foundry-v1/source/leaf-press.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Production transparent PNG game sprite atlas, exactly 3 equal columns x 3 rows, nine isolated sprites, large transparent gutters, no text, numbers, border, card, background or motion lines. Chunky glossy colorful casual match-3 mobile game toy props, broad simple highlights, no intricate filigree, readable at 45px. Top row three states at identical scale, center, camera and baseline, each inside central 70 percent of cell. A small charming garden leaf baling press, orange timber, teal top and brass compression lever, green leaves visibly inside front rectangular bay. ROW1 full press with loose leaves; compressed leaves in a clearly tied bale inside bay, lever lowered; front open and broken brace with bale visible. ROW2 a separate compact green leaf bale tied with cream twine, chunky square shape; orange timber shard; teal metal chip. ROW3 a small green leaf cluster; brass lever segment; soft leaf-green dust puff. No borders around atlas cells."
+    },
+    {
+      "kind": "support-a",
+      "source": "packages/assets/garden-foundry-v1/source/support-a.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Real transparent-background PNG production game sprite atlas. Exactly 3 equal columns and 3 equal rows, large transparent gutters, NO text, UI frames, borders, backgrounds or motion lines. Chunky glossy saturated mobile match-3 props, rounded toy silhouettes and simple broad highlights, consistent three-quarter camera. All sprites fully inside their invisible cell. ROW1: three states of a low cream masonry garden stone block with an embossed green leaf: intact, chipped corner, deep diagonal crack. ROW2: three states of a thick golden sand pedestal support with a teal binding: intact, cracked, broken into low chunks. ROW3: three states of a bright teal wooden garden mailbox on a short base, red flag and brass trim: closed door, open door with ivory letter sticking out, deeply chipped open mailbox. Each row is ONE object at identical scale, center and baseline, 3 stages left to right. No scenery."
+    },
+    {
+      "kind": "support-b",
+      "source": "packages/assets/garden-foundry-v1/source/support-b.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Real transparent-background PNG production game sprite atlas. Exactly 3 equal columns and 3 equal rows, large transparent gutters, NO text, UI frames, borders, backgrounds or motion lines. Chunky glossy saturated mobile match-3 props, rounded toy silhouettes and simple broad highlights, consistent three-quarter camera. All sprites fully inside their invisible cell. ROW1: three stages of a compact square green leaf bale tied with thick ivory twine: tightly bound, cut twine with leaves spreading slightly, loose crushed leaf pile. ROW2: three stages of a flat amber honey puddle for a floor tile, translucent irregular rounded puddle, shallow glossy patch, tiny remaining amber drops. ROW3: separate NEW debris objects, a large cream stone shard with green fleck, a teal mailbox door shard with brass hinge, a short ivory rope knot. Objects not in frames or cards."
+    },
+    {
+      "kind": "shared-fx",
+      "source": "packages/assets/garden-foundry-v1/source/shared-fx.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Real transparent-background PNG production game sprite atlas. Exactly 3 equal columns and 3 equal rows, large transparent gutters, NO text, UI frames, borders, backgrounds or motion lines. Chunky glossy saturated mobile match-3 props, rounded toy silhouettes and simple broad highlights, consistent three-quarter camera. All sprites fully inside their invisible cell. Nine separate animation assets, centered, no words. ROW1: soft warm tan contact dust puff with 3 small chips; bigger ivory burst cloud with golden sharp chips for powerful item impact, NO ring; soft dark brown elliptical ground shadow with feathered transparent edge. ROW2: a glossy golden acorn seed ball, small teal tail leaf; a fat ivory and gold direction arrow pointing RIGHT, physical toy pointer only; a small bright amber honey splash. ROW3: a pale blue glass marble fragment; a small rough golden sand chunk; a cream paper corner with red wax fleck. No beams, circles or line trails."
+    },
+    {
+      "kind": "ceramic-domino",
+      "source": "packages/assets/garden-foundry-v1/source/ceramic-domino.png",
+      "grid": [
+        3,
+        3
+      ],
+      "prompt": "Real transparent-background PNG production game sprite atlas. Exactly 3 equal columns and 3 equal rows, large transparent gutters, NO text, UI frames, borders, backgrounds or motion lines. Chunky glossy saturated mobile match-3 props, rounded toy silhouettes and simple broad highlights, consistent three-quarter camera. All sprites fully inside their invisible cell. Subject a solid upright chunky rectangular CERAMIC DOMINO SLAB, NOT a pot, jar, vase, container or mug. It has a flat ivory face, thick turquoise edge and one small embossed orange leaf on its solid face, rounded corners and a slight backward lean. There is NO open top, NO cavity and NO rim. TOP ROW: intact standing slab, same slab with chipped corner, same slab with a large diagonal crack. ROW2: complete slab tipping diagonally down to its right; an ivory ceramic corner shard; turquoise edge shard. ROW3: small orange glazed face shard; smaller ivory chip; soft tan ceramic dust puff. Keep all three standing body states exactly same size, perspective and baseline."
+    }
+  ]
+}

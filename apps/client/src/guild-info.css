@@ -1,0 +1,19 @@
+/* This portal keeps the shared raster modal frame and its close button. */
+.commerce-dialog-host .guild-information-dialog .modal-content{--surface-ink:#1d426b;--surface-muted:#42658a;color:var(--surface-ink);padding:0 0 5px}
+.guild-information{display:flex;flex-direction:column;gap:14px;padding:0 2px 8px;min-width:0}
+.guild-information-identity{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-align:center}
+.guild-information-emblem{display:grid;place-items:center;width:120px;height:112px;flex:none;background:radial-gradient(ellipse at center,#effcffb3 0%,#effcff00 70%)}
+.guild-information-emblem>.icon{display:block;width:108px;height:108px;object-fit:contain;filter:drop-shadow(0 4px 2px #25498b30)}
+.commerce-dialog-host .guild-information-dialog .guild-information-name{margin:0;width:100%;padding:0 4px;font-size:23px;line-height:1.25;text-align:center;overflow-wrap:anywhere;word-break:keep-all;text-shadow:0 1px 0 #ffffff8c}
+.guild-information-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guild-information-stats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:68px;padding:8px 6px;border:1px solid #73b5e3;border-radius:13px;background:linear-gradient(#eefaff,#c5e9ff);box-shadow:inset 0 1px 0 #fff9,0 2px 0 #4084bf30}
+.guild-information-stats>div>span{font-size:13px;line-height:18px;text-align:center;overflow-wrap:anywhere}
+.guild-information-stats strong{display:flex;align-items:baseline;justify-content:center;gap:2px;font-family:var(--font-game-number);font-size:28px;line-height:30px;color:#173d6a}
+.guild-information-stats strong>small{font-family:var(--font-game-ui);font-size:14px;line-height:20px;color:#42658a}
+.guild-information-copy{padding:12px 14px;border:1px solid #80bce3;border-radius:13px;background:#e6f6ffbf;box-shadow:inset 0 1px 0 #fff9}
+.guild-information-copy>h4{margin:0 0 5px;color:#215583;font-size:13px;font-weight:400;line-height:18px}
+.commerce-dialog-host .guild-information-dialog .guild-information-copy>p{margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.guild-information-notice{border-color:#c7b77d;background:linear-gradient(#fff6d9,#ffe9b5);--surface-ink:#604821}
+.guild-information-notice>h4{color:#876020}
+@media(max-width:360px){.guild-information{gap:11px}.commerce-dialog-host .guild-information-dialog .guild-information-name{font-size:21px}.guild-information-copy{padding:10px 12px}}
+@media(max-height:650px){.guild-information-emblem{width:100px;height:90px}.guild-information-emblem>.icon{width:88px;height:88px}.guild-information{gap:10px}.guild-information-stats>div{min-height:60px;padding-block:6px}}

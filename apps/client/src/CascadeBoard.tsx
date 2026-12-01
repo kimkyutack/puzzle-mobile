@@ -46,6 +46,6 @@ export default function CascadeBoard({frames,onStateShown,...props}:BoardProps&{
  };
  return <div className="cascade-playback" style={{display:'contents'}} data-cascade-wave={compatible?playback.at+1:0} data-cascade-total={compatible?playback.frames.length:0} data-cascade-playing={compatible&&!playback.done}>
   <Board {...props} state={frame?.state??props.state} events={playback&&!compatible?QUIET_EVENTS:frame?.events??props.events} action={compatible&&playback.at>0?undefined:props.action} continuingCascade={compatible&&playback.at>0} locked={props.locked||compatible&&!playback.done} onVisualSettled={settled}/>
-  {gate&&<div className="journey-transition" role="status" aria-live="polite"><img src={art('siege-journey-gate-2')} alt=""/><div><small>{t('journey.complete')}</small><strong>{t('journey.enter')}</strong></div></div>}
+  {gate&&<div className={shown.landmark?.kind==='waterfall'?'journey-transition waterfall-transition':'journey-transition'} role="status" aria-live="polite"><img src={art(shown.landmark?.kind==='waterfall'?'landmark-waterfall-cliff-1':'siege-journey-gate-2')} alt=""/><div><small>{t(shown.landmark?.kind==='waterfall'?'waterfall.upperComplete':'journey.complete')}</small><strong>{t(shown.landmark?.kind==='waterfall'?'waterfall.lowerEnter':'journey.enter')}</strong></div></div>}
  </div>;
 }

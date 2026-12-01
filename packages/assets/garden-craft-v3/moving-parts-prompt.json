@@ -1,0 +1,10 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Create a production transparent raster atlas of SIX moving components for the two exact garden puzzle props in references 1 and 2. SAME bright chunky polished toy 3D mobile game art. Exact grid THREE columns x TWO rows with large transparent gutters, no text, labels, numbers, UI, added frames, background or motion lines. Top-left: the turquoise fan housing and brass circular ring from reference1, complete stand, with ALL wooden propeller blades REMOVED so the center is transparent; same front three-quarter camera. Top-middle: ONLY the matching isolated THREE warm wooden fan blades with gold center axle, front view, no housing, ring, stand or background. Top-right: ONLY the turquoise horizontal bearing base beam supporting the three gears from reference3, no gears or pins; its actual functional three raised teal axle feet, landscape 3:1 proportion. Bottom-left: the same golden mechanical bird from reference2 flying right with both wings clearly lifted UP. Bottom-middle: IDENTICAL golden mechanical bird flying right with wings DOWN; exactly same body, head, camera, center point and scale as bottom-left. Bottom-right: one isolated broad thick coral ribbon curl, same chunky toy material. Transparent alpha for every gap. Objects wholly inside each cell. Preserve these exact subjects, do not add unrelated props.",
+  "reference": [
+    "source/wind-tunnel.png",
+    "source/garden-musicbox.png",
+    "source/gear-cluster.png"
+  ],
+  "source": "packages/assets/garden-craft-v3/source/moving-parts.png"
+}

@@ -77,7 +77,7 @@ describe('garden invitation authoritative lifetime event',()=>{
  });
  it('requires earned ordered stages, pays each reward once, and atomically grants the exclusive decoration',async()=>{
   await readyAndShared();await expect(claimGardenInvite(env,owner,{key:'early-reward-key',stage:1})).rejects.toMatchObject({code:'GARDEN_INVITE_NOT_READY'});
-  db.prepare('UPDATE garden_invitations SET visitors=100 WHERE owner_id=?').run(owner);
+  db.prepare('UPDATE garden_invitations SET visitors=50 WHERE owner_id=?').run(owner);
   expect((await progression(env,owner)).notifications.invitation).toBe(1);
   await expect(claimGardenInvite(env,owner,{key:'skip-to-final-key',stage:3})).rejects.toMatchObject({code:'GARDEN_INVITE_STAGE_ORDER'});
   const before=await readPlayer(env.DB,owner);const results=await Promise.all([claimGardenInvite(env,owner,{key:'reward-key-one',stage:1}),claimGardenInvite(env,owner,{key:'reward-key-two',stage:1})]);expect(results.filter(r=>r.granted)).toHaveLength(1);
@@ -97,7 +97,7 @@ describe('garden invitation authoritative lifetime event',()=>{
   expect(GARDEN_SHOP_PRICES[GARDEN_INVITE_DECORATION]).toBeUndefined();expect(DECORATIONS.find(item=>item.id===GARDEN_INVITE_DECORATION)?.width).toBe(3);
  });
  it('rolls back the coin reward if the decoration grant cannot commit',async()=>{
-  await readyAndShared();db.prepare('UPDATE garden_invitations SET visitors=100,claimed_stages=2 WHERE owner_id=?').run(owner);
+  await readyAndShared();db.prepare('UPDATE garden_invitations SET visitors=50,claimed_stages=2 WHERE owner_id=?').run(owner);
   db.exec("CREATE TRIGGER reject_invite_world BEFORE UPDATE ON garden_worlds BEGIN SELECT RAISE(ABORT,'fixture_world_failure'); END");
   const before=await readPlayer(env.DB,owner);await expect(claimGardenInvite(env,owner,{key:'rollback-final-claim',stage:3})).rejects.toThrow('fixture_world_failure');
   expect((await readPlayer(env.DB,owner)).coins).toBe(before.coins);expect((await gardenInvite(env,owner)).claimedStages).toBe(2);

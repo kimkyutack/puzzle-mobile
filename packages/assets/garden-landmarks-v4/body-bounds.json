@@ -1,0 +1,314 @@
+{
+  "landmark-turtle-fountain": [
+    16,
+    52,
+    239,
+    239
+  ],
+  "landmark-turtle-basin": [
+    16,
+    110,
+    239,
+    239
+  ],
+  "landmark-turtle-fountain-debris": [
+    16,
+    36,
+    238,
+    218
+  ],
+  "landmark-bell-tower": [
+    14,
+    67,
+    237,
+    240
+  ],
+  "landmark-bell-brace": [
+    16,
+    184,
+    239,
+    239
+  ],
+  "landmark-bell-tower-debris": [
+    17,
+    34,
+    238,
+    222
+  ],
+  "landmark-garden-lift": [
+    15,
+    57,
+    239,
+    239
+  ],
+  "landmark-lift-stone": [
+    16,
+    35,
+    239,
+    238
+  ],
+  "landmark-garden-lift-debris": [
+    18,
+    19,
+    238,
+    238
+  ],
+  "landmark-sun-reflector": [
+    16,
+    82,
+    239,
+    239
+  ],
+  "landmark-shade-cover": [
+    16,
+    93,
+    239,
+    240
+  ],
+  "landmark-sun-reflector-debris": [
+    16,
+    34,
+    239,
+    220
+  ],
+  "landmark-grape-arch": [
+    16,
+    56,
+    239,
+    239
+  ],
+  "landmark-grape-limb": [
+    16,
+    85,
+    239,
+    239
+  ],
+  "landmark-grape-arch-debris": [
+    16,
+    19,
+    238,
+    238
+  ],
+  "landmark-garden-drawer": [
+    16,
+    22,
+    239,
+    239
+  ],
+  "landmark-tool-model": [
+    16,
+    61,
+    238,
+    238
+  ],
+  "landmark-garden-drawer-debris": [
+    17,
+    40,
+    239,
+    214
+  ],
+  "landmark-waterfall-cliff": [
+    15,
+    40,
+    239,
+    239
+  ],
+  "landmark-river-cap": [
+    15,
+    134,
+    239,
+    239
+  ],
+  "landmark-waterfall-cliff-debris": [
+    17,
+    17,
+    238,
+    222
+  ],
+  "landmark-terrarium-bottle": [
+    36,
+    16,
+    218,
+    239
+  ],
+  "landmark-crystal-sprout": [
+    19,
+    17,
+    236,
+    239
+  ],
+  "landmark-terrarium-bottle-debris": [
+    18,
+    19,
+    238,
+    237
+  ],
+  "landmark-starlight-airship": [
+    17,
+    16,
+    236,
+    239
+  ],
+  "landmark-airship-cargo": [
+    26,
+    17,
+    229,
+    238
+  ],
+  "landmark-starlight-airship-debris": [
+    16,
+    41,
+    239,
+    214
+  ],
+  "landmark-season-clock": [
+    15,
+    24,
+    239,
+    241
+  ],
+  "landmark-season-clock-debris": [
+    17,
+    14,
+    239,
+    237
+  ],
+  "landmark-mooring-rope": [
+    16,
+    58,
+    238,
+    238
+  ],
+  "landmark-river-gem": [
+    17,
+    64,
+    238,
+    238
+  ],
+  "landmark-lift-pad": [
+    16,
+    110,
+    239,
+    238
+  ],
+  "landmark-season-ice": [
+    17,
+    61,
+    238,
+    235
+  ],
+  "landmark-season-leaf": [
+    17,
+    89,
+    238,
+    238
+  ],
+  "landmark-season-fruit": [
+    16,
+    90,
+    238,
+    238
+  ],
+  "landmark-season-autumn": [
+    16,
+    71,
+    238,
+    238
+  ],
+  "landmark-turtle-basin-debris": [
+    18,
+    18,
+    241,
+    239
+  ],
+  "landmark-bell-brace-debris": [
+    18,
+    22,
+    241,
+    234
+  ],
+  "landmark-lift-stone-debris": [
+    18,
+    19,
+    241,
+    238
+  ],
+  "landmark-shade-cover-debris": [
+    14,
+    21,
+    241,
+    235
+  ],
+  "landmark-grape-limb-debris": [
+    18,
+    30,
+    241,
+    226
+  ],
+  "landmark-tool-model-debris": [
+    18,
+    16,
+    241,
+    237
+  ],
+  "landmark-river-cap-debris": [
+    18,
+    20,
+    241,
+    235
+  ],
+  "landmark-crystal-sprout-debris": [
+    23,
+    19,
+    234,
+    239
+  ],
+  "landmark-airship-cargo-debris": [
+    18,
+    27,
+    241,
+    229
+  ],
+  "landmark-mooring-rope-debris": [
+    17,
+    59,
+    241,
+    199
+  ],
+  "landmark-river-gem-debris": [
+    17,
+    41,
+    238,
+    218
+  ],
+  "landmark-lift-pad-debris": [
+    16,
+    54,
+    238,
+    198
+  ],
+  "landmark-season-ice-debris": [
+    16,
+    43,
+    238,
+    210
+  ],
+  "landmark-season-leaf-debris": [
+    16,
+    45,
+    238,
+    214
+  ],
+  "landmark-season-fruit-debris": [
+    17,
+    40,
+    238,
+    211
+  ],
+  "landmark-season-autumn-debris": [
+    16,
+    40,
+    239,
+    213
+  ]
+}

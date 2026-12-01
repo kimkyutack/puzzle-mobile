@@ -1,0 +1,103 @@
+{
+  "reference": {
+    "width": 852,
+    "height": 1846
+  },
+  "regions": {
+    "locked": [
+      {
+        "left": 137,
+        "top": 316,
+        "width": 297,
+        "height": 52
+      },
+      {
+        "left": 484,
+        "top": 316,
+        "width": 234,
+        "height": 52
+      },
+      {
+        "left": 64,
+        "top": 1337,
+        "width": 724,
+        "height": 111
+      },
+      {
+        "left": 64,
+        "top": 1466,
+        "width": 724,
+        "height": 130
+      },
+      {
+        "left": 212,
+        "top": 1676,
+        "width": 432,
+        "height": 81
+      }
+    ],
+    "complete": [
+      {
+        "left": 137,
+        "top": 316,
+        "width": 297,
+        "height": 52
+      },
+      {
+        "left": 484,
+        "top": 316,
+        "width": 234,
+        "height": 52
+      },
+      {
+        "left": 64,
+        "top": 1376,
+        "width": 724,
+        "height": 103
+      },
+      {
+        "left": 64,
+        "top": 1495,
+        "width": 724,
+        "height": 122
+      },
+      {
+        "left": 259,
+        "top": 1690,
+        "width": 345,
+        "height": 80
+      }
+    ]
+  },
+  "encoding": "lossless WebP; source RGB retained outside masked live fields",
+  "files": [
+    "complete-cta-ko.webp",
+    "complete-empty.webp",
+    "complete-status.webp",
+    "complete.webp",
+    "finish-ko.webp",
+    "forest-backdrop.webp",
+    "fox-complete.webp",
+    "fox-locked.webp",
+    "gate-foreground.webp",
+    "locked-cta-ko.webp",
+    "locked-empty.webp",
+    "locked-status.webp",
+    "locked.webp",
+    "red-panda-complete.webp",
+    "red-panda-locked.webp",
+    "rewards-title-blank.webp",
+    "stage-one-ko.webp",
+    "stage-pill.webp",
+    "stone-10.webp",
+    "stone-2.webp",
+    "stone-3.webp",
+    "stone-4.webp",
+    "stone-5.webp",
+    "stone-6.webp",
+    "stone-7.webp",
+    "stone-8.webp",
+    "stone-9.webp",
+    "title-blank.webp"
+  ]
+}

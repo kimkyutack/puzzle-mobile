@@ -1,0 +1,11 @@
+{
+  "tileWidth": 48,
+  "tileHeight": 24,
+  "drawFactor": 1.008,
+  "devicePixelRatio": 4,
+  "output": {
+    "width": 512,
+    "height": 256
+  },
+  "method": "Raster tile repetitions rendered at DPR4 and downsampled to actual 48x24 mobile tile size; before/after both use original alpha; no procedural grid lines."
+}

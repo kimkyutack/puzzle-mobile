@@ -1,0 +1,165 @@
+{
+  "method": "Authored 4x2 transparent walk sheets; original sources retained; opaque silhouette plus 3px original alpha fringe; one scale per animal; foot line y250.",
+  "frames": [
+    {
+      "id": "animal-hedgehog",
+      "view": "front",
+      "frame": 0,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-hedgehog-front-0.webp",
+      "width": 236,
+      "height": 231,
+      "footY": 250,
+      "sha256": "a3f7fde5a0ced757eb481800a62a901d87555695dd876dae59add835b8d629bd"
+    },
+    {
+      "id": "animal-hedgehog",
+      "view": "front",
+      "frame": 1,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-hedgehog-front-1.webp",
+      "width": 233,
+      "height": 220,
+      "footY": 250,
+      "sha256": "c7316a0aca2e69c08de3878ca83b77f730eb05e97e0326923ca20ea5b5fd3397"
+    },
+    {
+      "id": "animal-hedgehog",
+      "view": "front",
+      "frame": 2,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-hedgehog-front-2.webp",
+      "width": 233,
+      "height": 230,
+      "footY": 250,
+      "sha256": "88ad91fd1a32ff7136c85f4e85492ebc83c70f7d57cd512e680c54c8ffff811f"
+    },
+    {
+      "id": "animal-hedgehog",
+      "view": "front",
+      "frame": 3,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-hedgehog-front-3.webp",
+      "width": 233,
+      "height": 221,
+      "footY": 250,
+      "sha256": "41196d684f36583d27c32ba82ff8e7b8ea1888a4a73d597d03fd983a34f112c0"
+    },
+    {
+      "id": "animal-hedgehog",
+      "view": "rear",
+      "frame": 0,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-hedgehog-rear-0.webp",
+      "width": 223,
+      "height": 229,
+      "footY": 250,
+      "sha256": "a4ac57639a5a1d733e30a14b50b9db99d9502c6c4a6490412d0b747c3a35e47b"
+    },
+    {
+      "id": "animal-hedgehog",
+      "view": "rear",
+      "frame": 1,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-hedgehog-rear-1.webp",
+      "width": 222,
+      "height": 216,
+      "footY": 250,
+      "sha256": "7d2b453f662833b260915c084a2c8b69687f1dfd7c494920fe26ec01afdb4410"
+    },
+    {
+      "id": "animal-hedgehog",
+      "view": "rear",
+      "frame": 2,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-hedgehog-rear-2.webp",
+      "width": 223,
+      "height": 228,
+      "footY": 250,
+      "sha256": "c965e8368cf3d7d170048885d2f3802d436b68759aed2638b73c797a83667112"
+    },
+    {
+      "id": "animal-hedgehog",
+      "view": "rear",
+      "frame": 3,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-hedgehog-rear-3.webp",
+      "width": 222,
+      "height": 217,
+      "footY": 250,
+      "sha256": "944cd2327877eb61b65952317ab9f0dd4063819db983f853b331115c42f73d14"
+    },
+    {
+      "id": "animal-duckling",
+      "view": "front",
+      "frame": 0,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-duckling-front-0.webp",
+      "width": 183,
+      "height": 236,
+      "footY": 250,
+      "sha256": "5805be00e055dcf292eba87ce96da580e4c514caa0291c32c2cd4bd319c74163"
+    },
+    {
+      "id": "animal-duckling",
+      "view": "front",
+      "frame": 1,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-duckling-front-1.webp",
+      "width": 182,
+      "height": 235,
+      "footY": 250,
+      "sha256": "020fb12336a9408ea9e7df3a158c380c3f29d24a002ff1ca2bcaf51b4a6007be"
+    },
+    {
+      "id": "animal-duckling",
+      "view": "front",
+      "frame": 2,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-duckling-front-2.webp",
+      "width": 182,
+      "height": 233,
+      "footY": 250,
+      "sha256": "de36c0a9eff1de517321738372fbb4003c5570bbe9de46709f8f2abd5c87a30d"
+    },
+    {
+      "id": "animal-duckling",
+      "view": "front",
+      "frame": 3,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-duckling-front-3.webp",
+      "width": 182,
+      "height": 235,
+      "footY": 250,
+      "sha256": "f3a5ec8fc047da132a2759e18b2ecf8f19d00c95a027da623fdf03276616285b"
+    },
+    {
+      "id": "animal-duckling",
+      "view": "rear",
+      "frame": 0,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-duckling-rear-0.webp",
+      "width": 176,
+      "height": 233,
+      "footY": 250,
+      "sha256": "e022b2612d8a896f31e0b8ca884094d1ee326315660466a816b2d754addd68da"
+    },
+    {
+      "id": "animal-duckling",
+      "view": "rear",
+      "frame": 1,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-duckling-rear-1.webp",
+      "width": 174,
+      "height": 234,
+      "footY": 250,
+      "sha256": "eb5ee98d6fd8bff2b50cca3b90db17bfbc4c1d6d8177c68999921824f06de75d"
+    },
+    {
+      "id": "animal-duckling",
+      "view": "rear",
+      "frame": 2,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-duckling-rear-2.webp",
+      "width": 179,
+      "height": 231,
+      "footY": 250,
+      "sha256": "3ce61e9610f2e54d15b6812411743cb9d80b98e13aade7166fba3a3b606b5433"
+    },
+    {
+      "id": "animal-duckling",
+      "view": "rear",
+      "frame": 3,
+      "file": "packages/garden-world/art/runtime/market-animals-v130/animal-duckling-rear-3.webp",
+      "width": 172,
+      "height": 236,
+      "footY": 250,
+      "sha256": "9ba2c531db28336aee64e1190daac1ed1580354ce775dced701e43d8579be270"
+    }
+  ]
+}

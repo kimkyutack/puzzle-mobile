@@ -1,3 +1,4 @@
+import GardenInvitationInbox from './GardenInvitationInbox';
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
 import type {FriendProfile,FriendsResponse,Player} from '@garden/contracts';
 import {ApiFailure,duration,key,request,serverNow} from './api';
@@ -10,29 +11,32 @@ import {useActivity} from './Activity';
 import './friends.css';
 import HubLoading from './HubLoading';
 import {usePageSnapshot} from './page-snapshots';
+import {friendMutationUpdate} from './friend-updates';
 
 type Tab='list'|'recommend'|'help'|'ranking';
-export default function FriendsMenu({player,refresh,notify}:{player:Player;refresh:()=>Promise<void>;notify:(message:string)=>void}){
+export default function FriendsMenu({player,refresh,notify,mutate}:{player:Player;refresh:()=>Promise<void>;notify:(message:string)=>void;mutate?:(path:string,body?:Record<string,unknown>)=>Promise<unknown>}){
  const [data,setData]=usePageSnapshot<FriendsResponse>(player.id,'friends');
  const [tab,setTab]=useState<Tab>('list'),[error,setError]=useState(''),[mutationBusy,setBusy]=useState(false),[confirmed,setConfirmed]=useState(''),[loading,setLoading]=useState(false),[,tick]=useState(0);
  const busy=mutationBusy||confirmed!==player.id;
  const [sending,setSending]=useState<string|null>(null);
- const guard=useRef(false),mounted=useRef(true),loadSequence=useRef(0);
+ const guard=useRef(false),mounted=useRef(true),loadSequence=useRef(0),owner=useRef(player.id);owner.current=player.id;
  const requestKeys=useRef(new Map<string,string>());
+ useEffect(()=>{guard.current=false;setBusy(false);setSending(null);setConfirmed('');requestKeys.current.clear();},[player.id]);
  const {openProfile,revision,changed}=useFriendProfiles(),{updateData}=useActivity();
  const load=useCallback(async()=>{const sequence=++loadSequence.current;setLoading(true);try{const result=await request<FriendsResponse>('/friends');if(mounted.current&&sequence===loadSequence.current){setData(result);setConfirmed(player.id);updateData(data=>({...data,notifications:{...data.notifications,friends:result.incoming.length}}));setError('')}}catch(e){if(mounted.current&&sequence===loadSequence.current)setError(e instanceof Error?e.message:tr('친구를 불러오지 못했어요.'));}finally{if(mounted.current&&sequence===loadSequence.current)setLoading(false);}},[player.id,updateData,setData]);
  useEffect(()=>{mounted.current=true;void load();const timer=setInterval(()=>{tick(n=>n+1);if(document.visibilityState==='visible')void load()},15000);const focus=()=>void load();window.addEventListener('focus',focus);return()=>{mounted.current=false;loadSequence.current++;clearInterval(timer);window.removeEventListener('focus',focus)}},[load,revision]);
  useEffect(()=>{const timer=setInterval(()=>tick(n=>n+1),1000);return()=>clearInterval(timer)},[]);
- async function perform(path:string,body:Record<string,unknown>={},message?:string){if(guard.current||confirmed!==player.id)return;guard.current=true;setBusy(true);setError('');try{await request(path,{key:key(),...body});await refresh();await load();changed();if(message)notify(message);}catch(e){setError(e instanceof Error?e.message:tr('잠시 후 다시 시도해 주세요.'));}finally{guard.current=false;if(mounted.current)setBusy(false);}}
+ const transact=async<T,>(path:string,body:Record<string,unknown>):Promise<T>=>mutate?await mutate(path,body) as T:request<T>(path,{key:key(),...body});
+ async function perform(path:string,body:Record<string,unknown>={},message?:string){if(guard.current||confirmed!==player.id)return;const scope=player.id;guard.current=true;setBusy(true);setError('');try{const result=await transact(path,body);if(!mounted.current||owner.current!==scope)return;loadSequence.current++;setData(current=>current?friendMutationUpdate(current,path,body,result):current);if(!mutate)await refresh();if(!mounted.current||owner.current!==scope)return;changed();if(message)notify(message);}catch(e){if(mounted.current&&owner.current===scope)setError(e instanceof Error?e.message:tr('잠시 후 다시 시도해 주세요.'));}finally{if(owner.current===scope){guard.current=false;if(mounted.current)setBusy(false);}}}
  async function sendFriend(profile:FriendProfile){
   if(guard.current||confirmed!==player.id)return;
   guard.current=true;setBusy(true);setSending(profile.userId);setError('');
   const targetKey=player.id+'/'+profile.userId,idempotencyKey=requestKeys.current.get(targetKey)??key();
   requestKeys.current.set(targetKey,idempotencyKey);
   try{
-   const {relation}=await request<{relation:'outgoing'|'friend'}>('/friends/requests',{key:idempotencyKey,userId:profile.userId});
+   const {relation}=await transact<{relation:'outgoing'|'friend'}>('/friends/requests',{key:idempotencyKey,userId:profile.userId});
    requestKeys.current.delete(targetKey);
-   if(mounted.current){
+   if(mounted.current&&owner.current===player.id){
     // Ignore list reads that started before the server confirmed this request.
     loadSequence.current++;
     const confirmed={...profile,relation};
@@ -46,14 +50,12 @@ export default function FriendsMenu({player,refresh,notify}:{player:Player;refre
     }:current);
    }
    // The usual friend and activity refreshes follow without delaying feedback.
-   changed();
-   notify(relation==='friend'?tr('친구가 되었어요!'):tr('친구 요청을 보냈어요.'));
+   if(mounted.current&&owner.current===player.id){changed();notify(relation==='friend'?tr('친구가 되었어요!'):tr('친구 요청을 보냈어요.'));}
   }catch(error){
    if(error instanceof ApiFailure&&!['NETWORK','INTERNAL_ERROR'].includes(error.code))requestKeys.current.delete(targetKey);
-   if(mounted.current)setError(error instanceof Error?error.message:tr('친구 요청을 보내지 못했어요.'));
+   if(mounted.current&&owner.current===player.id)setError(error instanceof Error?error.message:tr('친구 요청을 보내지 못했어요.'));
   }finally{
-   guard.current=false;
-   if(mounted.current){setBusy(false);setSending(null);}
+   if(mounted.current&&owner.current===player.id){guard.current=false;setBusy(false);setSending(null);}
   }
  }
  function person(p:FriendProfile,actions?:ReactNode){return <li key={p.userId} className="friend-person" data-frame="card_ice_v9" data-content-group><button className="friend-person-profile" onClick={()=>openProfile(p.userId)} aria-label={p.nickname+' '+tr('프로필 보기')}><ProfilePortrait appearance={p.profileAppearance} size={48}/><span><strong>{p.nickname}</strong><small>{tr('레벨')} {p.level}{p.guildName?' · '+p.guildName:''}</small></span></button><div className="friend-person-actions">{actions??<span className="friend-connected"><Icon id="guild" size={25}/>{tr('친구')}</span>}</div></li>}
@@ -62,6 +64,7 @@ export default function FriendsMenu({player,refresh,notify}:{player:Player;refre
   {error&&!!data&&<Card><p role="alert">{error}</p><Button secondary onClick={()=>void load()}>{tr('다시 불러오기')}</Button></Card>}
   <section id="friend-tab-panel" role="tabpanel" aria-label={tr(({list:'친구 목록',recommend:'친구 추천',help:'하트 도움',ranking:'친구 랭킹'})[tab])}>
   {!data?<HubLoading reducedMotion={player.settings.reducedMotion} kind="friends" error={error} retrying={loading} onRetry={()=>void load()}/>:tab==='ranking'?<RankingMenu key={revision} player={player} friendsOnly/>:tab==='list'?<>
+   <GardenInvitationInbox userId={player.id} reducedMotion={player.settings.reducedMotion}/>
    {!!data.incoming.length&&<><h3>{tr('받은 친구 요청')} <span>{data.incoming.length}</span></h3><ul className="friend-list">{data.incoming.map(p=>person(p,<><Button tone="green" disabled={busy} onClick={()=>void perform('/friends/respond',{userId:p.userId,accept:true},tr('친구가 되었어요!'))}>{tr('수락')}</Button><Button secondary disabled={busy} onClick={()=>void perform('/friends/respond',{userId:p.userId,accept:false})}>{tr('거절')}</Button></>))}</ul></>}
    <h3>{tr('내 친구')} <span>{data.friends.length}</span></h3>{data.friends.length?<ul className="friend-list">{data.friends.map(p=>person(p))}</ul>:<Card className="friend-empty" tone="gold"><div className="friend-empty-message"><Icon id="lumi_happy" size={94}/><div><h3>{tr('함께할 친구를 만나보세요')}</h3><p>{tr('친구와 하트를 나누고 순위를 비교해요.')}</p></div></div><Button icon="telescope" onClick={()=>setTab('recommend')}>{tr('친구 추천 보기')}</Button></Card>}
   </>:tab==='recommend'?<>

@@ -1,6 +1,7 @@
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 const state=vi.hoisted(()=>({native:false,platform:'android',secure:new Map<string,string>(),fail:false,local:new Map<string,string>(),adListeners:new Map<string,(value?:unknown)=>void>(),canRequestAds:true,adAction:'reward',adErrorCode:'3',ssv:null as unknown,showOptions:null as unknown,initializeOptions:null as unknown,prepareCount:0,consentCount:0}));
 vi.mock('@capacitor/core',()=>({Capacitor:{isNativePlatform:()=>state.native,getPlatform:()=>state.native?state.platform:'web'}}));
+vi.mock('@capacitor/app',()=>({App:{getState:async()=>({isActive:true})}}));
 vi.mock('capacitor-secure-storage-plugin',()=>({SecureStoragePlugin:{
   keys:async()=>{if(state.fail)throw new Error('keystore locked');return{value:[...state.secure.keys()]};},
   get:async({key}:{key:string})=>({value:state.secure.get(key)}),
@@ -10,6 +11,7 @@ vi.mock('capacitor-secure-storage-plugin',()=>({SecureStoragePlugin:{
 vi.mock('@capacitor-community/admob',()=>({
   AdmobConsentStatus:{REQUIRED:'required'},RewardAdPluginEvents:{Rewarded:'rewarded',Dismissed:'dismissed',FailedToShow:'failed'},
   AdMob:{requestConsentInfo:async()=>{state.consentCount++;return {canRequestAds:state.canRequestAds,status:'obtained'};},initialize:async(options:unknown)=>{state.initializeOptions=options},
+    trackingAuthorizationStatus:async()=>({status:'authorized'}),
     addListener:async(event:string,fn:()=>void)=>{state.adListeners.set(event,fn);return{remove:async()=>{state.adListeners.delete(event);}};},
     prepareRewardVideoAd:async(options:unknown)=>{state.prepareCount++;state.ssv=options;if(state.adAction==='no-fill')throw Object.assign(new Error('no ad'),{code:state.adErrorCode});},
     showRewardVideoAd:(options:unknown)=>{state.showOptions=options;return new Promise((resolve,reject)=>queueMicrotask(()=>{if(state.adAction==='show-error'){reject(new Error('presentation failed'));return}if(state.adAction==='reward'||state.adAction==='reward-wait'){state.adListeners.get('rewarded')?.();resolve({amount:1});}if(state.adAction==='promise-only')resolve({amount:1});if(state.adAction!=='reward-wait')state.adListeners.get('dismissed')?.();}));},

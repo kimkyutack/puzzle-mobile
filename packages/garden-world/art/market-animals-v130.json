@@ -1,0 +1,18 @@
+[
+  {
+    "id": "animal-hedgehog",
+    "generatedPath": "/Users/kimkyutack/.codex/generated_images/01a21019-9ffa-7b10-96d7-81a5dc45dfca/exec-96bab552-2666-4f5a-aae9-deca3f47fae9.png",
+    "reference": "packages/garden-world/art/runtime/market-v64/animal-hedgehog.webp",
+    "prompt": "Existing yellow-flower hedgehog identity; transparent 4x2 sheet: four front southeast walk phases, four rear northeast walk phases; consistent scale and foot baseline.",
+    "sourcePath": "packages/garden-world/art/source/market-animals-v130/animal-hedgehog.png",
+    "generator": "Built-in image_gen, transparent_background=true"
+  },
+  {
+    "id": "animal-duckling",
+    "generatedPath": "/Users/kimkyutack/.codex/generated_images/01a21019-9ffa-7b10-96d7-81a5dc45dfca/exec-ccb127d7-87b9-40ff-9022-4459738f951e.png",
+    "reference": "packages/garden-world/art/runtime/market-v64/animal-duckling.webp",
+    "prompt": "Existing yellow baby duckling identity; transparent 4x2 front southeast/rear northeast walk sheet; corrected alternating near/far leg phases, same original proportions.",
+    "sourcePath": "packages/garden-world/art/source/market-animals-v130/animal-duckling.png",
+    "generator": "Built-in image_gen, transparent_background=true"
+  }
+]

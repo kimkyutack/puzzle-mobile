@@ -1,4 +1,12 @@
+import {isLandmarkObstacle} from '../../contracts/src/garden-landmarks';
+import {validateLandmarkPiece} from './garden-landmarks';
+import {isCraftObstacle} from '../../contracts/src/garden-craft';
+import {validateCraftPiece} from './garden-craft';
+import {isWaterworksObstacle} from '../../contracts/src/garden-waterworks';
+import {validateWaterworksPiece} from './garden-waterworks';
 import {isSiegeObstacle} from '../../contracts/src/garden-siege';
+import {isFoundryObstacle} from '../../contracts/src/garden-foundry';
+import {validateFoundryPiece} from './garden-foundry';
 import {validateSiegePiece} from './garden-siege';
 import {isVariedObstacle} from '../../contracts/src/varied-obstacles';
 import {supportsVariedObstacles,supportsCampaignDevices,supportsLayeredObstacles,supportsObstacleGarden,supportsVisibleTargets,type LevelDefinition,type Obstacle} from '@garden/contracts';
@@ -6,6 +14,10 @@ import {isBreakableObstacle,isObstacleGardenKind} from '../../contracts/src/brea
 
 export function validateBreakable(level:LevelDefinition,obstacle:Obstacle):string[]{
  const {kind,contents,footprint}=obstacle;
+ if(isLandmarkObstacle(kind))return validateLandmarkPiece(level,obstacle);
+ if(isCraftObstacle(kind))return validateCraftPiece(level,obstacle);
+ if(isWaterworksObstacle(kind))return validateWaterworksPiece(level,obstacle);
+ if(isFoundryObstacle(kind))return validateFoundryPiece(level,obstacle);
  if(isSiegeObstacle(kind))return validateSiegePiece(level,obstacle);
  if(isVariedObstacle(kind)&&!supportsVariedObstacles(level.engineVersion))return ['BREAKABLE_ENGINE'];
  if(isVariedObstacle(kind)&&kind!=='sun-gate'&&obstacle.maxHp>3)return ['BREAKABLE_FIELDS'];

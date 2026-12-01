@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {ENGINE_VERSION,GREENHOUSE_ENGINE_VERSION,OBSTACLE_GARDEN_ENGINE_VERSION} from '@garden/contracts';
+import {ENGINE_VERSION,RAINBOW_FALLBACK_ENGINE_VERSION,GREENHOUSE_ENGINE_VERSION,OBSTACLE_GARDEN_ENGINE_VERSION} from '@garden/contracts';
 import {actionWithFrames,applyAction,createGame,replay,validateLevel} from '@garden/core';
 import {publishedLevel} from '../apps/api/src/level-content';
 import {prepareRunInitial} from '../apps/api/src/run-initial';
@@ -17,7 +17,8 @@ describe('split wind campaign',()=>{
   expect(featured).toEqual(Array.from({length:99},(_,i)=>357+200*i));
   for(const id of [356,358,360,397,2390])expect(publishedLevel(id,ENGINE_VERSION).strategy?.id.startsWith('split-wind/')).not.toBe(true);
   expect(publishedLevel(357,GREENHOUSE_ENGINE_VERSION).version).not.toBe(SPLIT_WIND_VERSION);
-  expect(publishedLevel(19957,ENGINE_VERSION).strategy?.id).toMatch(/^split-wind\//);
+  expect(publishedLevel(19957,RAINBOW_FALLBACK_ENGINE_VERSION).strategy?.id).toMatch(/^split-wind\//);
+  expect(publishedLevel(19957,ENGINE_VERSION).hydro?.kind).toBe('dome');
  });
 
  it('only hits the upper windmill once the seed from a lower pouch arrives',()=>{
